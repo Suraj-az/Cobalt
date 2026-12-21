@@ -24,7 +24,7 @@ Cobalt is a C# WPF app for .NET Framework 4.8. It finds image sequences, builds 
 ## Settings and folders
 
 - Settings are a `Hash` (case-insensitive dictionary) saved by Cobalt's own JSON code, through a temporary file. Keep existing settings readable when adding new defaults.
-- Setup contains a zip resource with the installed application, FFmpeg, FFprobe and the FFmpeg license. Each file is staged by exact name. The installer rolls back replaced files on a deployment failure.
+- Setup contains a zip resource with the installed application. `MediaTools.cs` keeps matching FFmpeg files, uses the pinned archive next to Setup, or downloads it from its publisher. `build.ps1 -Bundle` puts the files in the resource instead. Each file is staged by exact name. The installer rolls back replaced files on a deployment failure.
 - Only the application under %LOCALAPPDATA%\Programs\Cobalt runs the normal UI or CLI. The test harness uses temporary storage. Production reads only the installed bin directory for video tools.
 - Installed copies share the handoff folder %TEMP%\Cobalt\installed-inbox. Setup has no queue mutex.
 - Uninstall may delete only files that Cobalt made and shortcuts that point into the install folder.
@@ -39,7 +39,8 @@ FFmpeg 9 dropped the EXR `apply_trc` option, so linear to sRGB goes through `zsc
 
 | Command | What it does |
 |---|---|
-| `build.ps1` | writes `build\Cobalt.exe` |
+| `build.ps1` | writes `build\Cobalt.exe`, without FFmpeg |
+| `build.ps1 -Bundle` | packs FFmpeg into the installer, for private use |
 | `build.ps1 -UpdateApp` | also replaces a local setup copy in the checkout root and keeps a backup |
 | `tools\test.ps1` | runs on an inactive Windows desktop, builds to a unique `build\test\Test-*` folder, encodes a small sequence, and draws the main pages to PNG |
 
@@ -49,14 +50,16 @@ Useful switches and environment variables:
 
 - `-Cli -NoInstall -Path X -OutDir Y` encodes without a window. The exit code is the number of failed sequences.
 - `-Screenshot out.png -ScreenshotPage <page>` draws a page off-screen. It skips the single-instance check and never saves settings. Pages: `queue`, `player`, `log`, `guide`, and `settings:` followed by `general`, `appearance`, `performance`, `player`, `shortcuts`, `scan`, `watch`, `logs` or `system`.
-- `COBALT_SHOT_WAIT` (seconds) sets when the picture is taken. `COBALT_SHOT_WELCOME=1` shows the first-start window.
+- `COBALT_SHOT_WAIT` (seconds) sets when the picture is taken. `COBALT_SHOT_SETUP=install` draws a setup page. Separate several with commas: `install`, `update`, `repair`, `newer`, `remove`, `progress`, `done`, `updated`, `removed`, `error`, `news` and `opening:<seconds>`.
 - The other `COBALT_SHOT_*` variables drive the Player. `src\Ui.Test.cs` lists them.
 - `COBALT_DEBUGLOG=<file>` writes the log to a file. `COBALT_TEST_SAVEDIR=<folder>` skips the save dialogs.
 - To call internal code from PowerShell, load the exe with `[Reflection.Assembly]::LoadFrom`. `Add-Type` rejects an exe.
 - To click real buttons, use UI Automation and filter on the control type Button. Some card titles have the same text as their button.
 
+`Motion.cs` holds the shared movement: rising pages, gliding navigation bars, the opening mark and the confetti. It follows the Animations setting and turns off when Windows animation effects are off.
+
 The isolated suite exercises payload extraction, rollback, CPU encoding, player exports and UI state. Live Windows registration, uninstallation and hardware-specific behavior need separate checks.
 
 ## Releases and updates
 
-AppEnv.Version in src/Settings.cs drives the assembly, installer and in-app version. Source releases use a v-prefixed tag. Both update checks read `.github/cobalt-update.txt` from the raw contents of main. A failed HTTP request or timeout can fall back to the latest release asset during migration. An invalid notice fails verification without retrying another source. The app verifies the signature with the embedded public key and compares three numeric version components. The user can disable startup checks under Settings → About. Files are downloaded only on request and validated before the containing folder opens. See [release engineering](releases.md).
+AppEnv.Version in src/Settings.cs drives the assembly, installer and in-app version. Source releases use a v-prefixed tag. Both update checks read `.github/cobalt-update.txt` from the raw contents of main. A failed HTTP request or timeout can fall back to the latest release asset during migration. An invalid notice fails verification without retrying another source. The app verifies the signature with the embedded public key and compares three numeric version components. The user can disable startup checks under Settings → About. Files are downloaded only on request. They are validated after the download and again before Cobalt closes and starts Setup with `-Update`. See [release engineering](releases.md).

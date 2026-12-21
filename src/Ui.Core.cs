@@ -45,7 +45,7 @@ namespace Cobalt
 
         public MainUi(Options opt) { Args = opt; }
 
-        static string Res(string name)
+        internal static string Res(string name)
         {
             using (Stream s = typeof(MainUi).Assembly.GetManifestResourceStream(name))
             using (StreamReader r = new StreamReader(s, Encoding.UTF8)) return r.ReadToEnd();
@@ -144,15 +144,22 @@ namespace Cobalt
             if (_toastTimer == null)
             {
                 _toastTimer = new DispatcherTimer();
-                _toastTimer.Tick += delegate { toast.Visibility = Visibility.Collapsed; toast.IsHitTestVisible = false; _toastTimer.Stop(); };
+                _toastTimer.Tick += delegate { _toastTimer.Stop(); HideToast(); };
             }
             _toastTimer.Stop(); _toastTimer.Interval = TimeSpan.FromMilliseconds(ms); _toastTimer.Start();
+        }
+
+        void HideToast()
+        {
+            toast.IsHitTestVisible = false;
+            if (Anim == null) toast.Visibility = Visibility.Collapsed;
+            else Motion.FadeOut(toast, 0.15, () => { if (!_toastTimer.IsEnabled) toast.Visibility = Visibility.Collapsed; });
         }
 
         void ToastActionClick()
         {
             Action a = _toastAction; _toastAction = null;
-            toast.Visibility = Visibility.Collapsed; toast.IsHitTestVisible = false;
+            _toastTimer.Stop(); HideToast();
             if (a != null) a();
         }
 
@@ -197,6 +204,7 @@ namespace Cobalt
                 tm.Tick += delegate { left--; if (left <= 0) { tm.Stop(); w.Tag = btnOnTimeout; w.Close(); } else msg.Text = message + "\n\nContinuing automatically in " + left + " s."; };
                 tm.Start();
             }
+            if (Anim != null) Motion.Grow((UIElement)w.Content, 0.98, 0.15);
             if (prompt) w.ContentRendered += delegate { tb.Focus(); tb.SelectAll(); };
             w.ShowDialog();
             if (tm != null) tm.Stop();
@@ -258,24 +266,28 @@ namespace Cobalt
         internal static void Click(Button b, RoutedEventHandler h) { b.Click += h; }
 
         // ---------------------------------------------------------------- animation
-        internal string AnimLevel { get { string a = UI_.S("Animations"); return a == "subtle" || a == "off" ? a : "max"; } }
-        internal double[] Anim { get { string l = AnimLevel; return l == "max" ? new[] { 0.28, 16, 0.18 } : l == "subtle" ? new[] { 0.14, 0, 0.34 } : null; } }
+        // The choice in Settings, and what is used: Windows' own "Animation effects" switch turns motion off everywhere.
+        internal string AnimChoice { get { string a = UI_.S("Animations"); return a == "subtle" || a == "off" ? a : "max"; } }
+        internal string AnimLevel { get { return Motion.Allowed ? AnimChoice : "off"; } }
+        // seconds, distance, scrolling
+        internal double[] Anim { get { string l = AnimLevel; return l == "max" ? new[] { 0.167, 8, 0.18 } : l == "subtle" ? new[] { 0.1, 0, 0.34 } : null; } }
 
         internal void Appear(UIElement el, double slide = -1)
         {
             if (el == null) return;
             double[] a = Anim;
             if (a == null) { el.BeginAnimation(UIElement.OpacityProperty, null); el.Opacity = 1; return; }
-            Duration d = new Duration(TimeSpan.FromSeconds(a[0]));
-            el.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, d) { DecelerationRatio = 1 });
-            double s = slide >= 0 ? slide : a[1];
-            if (s > 0)
-            {
-                TranslateTransform tt = new TranslateTransform();
-                el.RenderTransform = tt;
-                tt.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(s, 0, d) { DecelerationRatio = 1 });
-            }
+            Motion.Rise(el, slide >= 0 && a[1] > 0 ? slide : a[1], a[0]);
         }
+
+        internal void GlideNav(bool animate = true)
+        {
+            double seconds = animate && Anim != null ? Anim[0] : 0;
+            Motion.Glide(barNav, new[] { navQueue, navPlayer, navSettings }.First(n => n.IsChecked == true), false, seconds);
+            var item = _settingsNav.FirstOrDefault(n => n.IsChecked == true);
+            if (item != null) Motion.Glide(barSettings, item, true, seconds);
+        }
+        RadioButton[] _settingsNav = new RadioButton[0];
 
         internal void UpdateScrollFactor() { double[] a = Anim; CobaltPlayer.SmoothScroll.Factor = a == null ? 0 : a[2]; }
 
@@ -285,6 +297,7 @@ namespace Cobalt
             foreach (var p in new[] { Tuple.Create("Queue", (UIElement)pageQueue), Tuple.Create("Player", (UIElement)pagePlayer), Tuple.Create("Settings", (UIElement)pageSettings) })
                 ShowIf(p.Item2, p.Item1 == name);
             Appear(name == "Queue" ? (UIElement)pageQueue : name == "Player" ? pagePlayer : pageSettings);
+            Win.Dispatcher.BeginInvoke(new Action(() => GlideNav()), DispatcherPriority.Loaded);
             if (name != "Player" && Engine != null && Engine.IsPlaying) Engine.Pause();
             if (name == "Player")
             {

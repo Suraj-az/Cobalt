@@ -21,7 +21,8 @@
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
           <Image Source="{DynamicResource Logo}" Width="32" Height="32"/>
           <TextBlock Text="Cobalt" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Text}" Margin="11,0,0,1" VerticalAlignment="Center"/>
-          <StackPanel Orientation="Horizontal" Margin="34,0,0,0" VerticalAlignment="Center">
+          <Grid Margin="34,0,0,0" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal">
             <RadioButton x:Name="navQueue" Style="{StaticResource Nav}" GroupName="nav" IsChecked="True">
               <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE8FD;" Margin="0,0,8,0" FontSize="13"/><TextBlock Text="Queue"/></StackPanel>
             </RadioButton>
@@ -32,6 +33,8 @@
               <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE713;" Margin="0,0,8,0" FontSize="13"/><TextBlock Text="Settings"/></StackPanel>
             </RadioButton>
           </StackPanel>
+          <Border x:Name="barNav" Width="16" Height="3" CornerRadius="1.5" Background="{DynamicResource Accent}" HorizontalAlignment="Left" VerticalAlignment="Bottom" IsHitTestVisible="False" Visibility="Hidden"/>
+          </Grid>
         </StackPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
           <Border x:Name="pillWatch" Background="{DynamicResource Card}" CornerRadius="14" Padding="12,5" Margin="0,0,8,0" Visibility="Collapsed" ToolTip="Watch folder is active">
@@ -131,7 +134,7 @@
             <Button Grid.Row="1" x:Name="pnlEmpty" Cursor="Hand" AutomationProperties.Name="Choose render folders or image frames" Background="Transparent" Foreground="{DynamicResource Text}">
               <Button.Template>
                 <ControlTemplate TargetType="Button">
-                  <Border x:Name="dropZone" CornerRadius="10" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
+                  <Border x:Name="dropZone" CornerRadius="8" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
                     <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
                   </Border>
                   <ControlTemplate.Triggers>
@@ -162,7 +165,7 @@
               <TextBlock Text="PNG · EXR · TIFF · JPG · TGA · DPX · BMP · WebP" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" Margin="0,18,0,0" FontSize="11.5"/>
             </StackPanel>
             </Button>
-            <Border Grid.RowSpan="2" x:Name="dropHint" Visibility="Collapsed" CornerRadius="12" BorderBrush="{DynamicResource AccentHi}" BorderThickness="2" Background="{DynamicResource DropBg}" IsHitTestVisible="False">
+            <Border Grid.RowSpan="2" x:Name="dropHint" Visibility="Collapsed" CornerRadius="8" BorderBrush="{DynamicResource AccentHi}" BorderThickness="2" Background="{DynamicResource DropBg}" IsHitTestVisible="False">
               <TextBlock Text="Release to add" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Text}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
           </Grid>
@@ -178,7 +181,7 @@
                   <ColumnDefinition x:Name="colThumb" Width="224"/>
                   <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Border x:Name="detailThumb" Width="224" Height="126" CornerRadius="10" Background="{DynamicResource PreviewBg}" VerticalAlignment="Top" ClipToBounds="True">
+                <Border x:Name="detailThumb" Width="224" Height="126" CornerRadius="8" Background="{DynamicResource PreviewBg}" VerticalAlignment="Top" ClipToBounds="True">
                   <Grid>
                     <TextBlock x:Name="txtThumb" Text="Loading preview…" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12"/>
                     <Image x:Name="imgThumb" Stretch="Uniform"/>
@@ -466,7 +469,7 @@
             <ComboBox x:Name="cbPlayerJob" Width="260" VerticalAlignment="Center"/>
             <Button x:Name="btnPlayerOpen" VerticalAlignment="Center" Margin="8,0,0,0" Style="{StaticResource IconBtn}" Content="&#xE8E5;" ToolTip="Open a sequence from a folder"/>
             <ComboBox x:Name="cbCompare" Width="170" VerticalAlignment="Center" Margin="14,0,0,0" ToolTip="Show a second sequence next to this one, e.g. v01 against v02 of the same shot"/>
-            <Border x:Name="pnlCompareMode" VerticalAlignment="Center" Background="{DynamicResource Card}" CornerRadius="9" Padding="3" Margin="8,0,0,0" Visibility="Collapsed">
+            <Border x:Name="pnlCompareMode" VerticalAlignment="Center" Background="{DynamicResource Card}" CornerRadius="6" Padding="3" Margin="8,0,0,0" Visibility="Collapsed">
               <StackPanel Orientation="Horizontal">
                 <RadioButton x:Name="rbCmpSide" Style="{StaticResource Seg}" GroupName="pcmp" Content="Side by side"/>
                 <RadioButton x:Name="rbCmpDiff" Style="{StaticResource Seg}" GroupName="pcmp" Content="Diff" ToolTip="Paused absolute RGB difference in 8-bit display values. B is sampled to A. Play returns to wipe."/>
@@ -476,12 +479,12 @@
             <CheckBox x:Name="chkPlayerLoop" Content="Loop" Margin="14,0,0,0" VerticalAlignment="Center" IsChecked="True"/>
             <ComboBox x:Name="cbPlayerFps" VerticalAlignment="Center" Width="104" Margin="10,0,0,0" ToolTip="Frame rate of the sequence"/>
             <ComboBox x:Name="cbPlayerSpeed" VerticalAlignment="Center" Width="82" Margin="10,0,0,0" ToolTip="Playback speed - does not change the frame rate the video is compiled with"/>
-            <Border VerticalAlignment="Center" Background="{DynamicResource Card}" CornerRadius="9" Padding="3" Margin="10,0,0,0">
+            <Border VerticalAlignment="Center" Background="{DynamicResource Card}" CornerRadius="6" Padding="3" Margin="10,0,0,0">
               <ToggleButton x:Name="tgGrid" Style="{StaticResource Seg}" IsChecked="True" ToolTip="Show or hide the frame grid (Ctrl+G)">
                 <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE80A;" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock Text="Grid" VerticalAlignment="Center"/></StackPanel>
               </ToggleButton>
             </Border>
-            <Border VerticalAlignment="Center" Background="{DynamicResource Card}" CornerRadius="9" Padding="3" Margin="10,0,0,0">
+            <Border VerticalAlignment="Center" Background="{DynamicResource Card}" CornerRadius="6" Padding="3" Margin="10,0,0,0">
               <StackPanel Orientation="Horizontal">
                 <RadioButton x:Name="rbProxy" Style="{StaticResource Seg}" GroupName="pmode" Content="Proxy" IsChecked="True"/>
                 <RadioButton x:Name="rbOriginal" Style="{StaticResource Seg}" GroupName="pmode" Content="Original"/>
@@ -495,7 +498,7 @@
               <ColumnDefinition x:Name="colGridSplit" Width="10"/>
               <ColumnDefinition Width="*" MinWidth="320"/>
             </Grid.ColumnDefinitions>
-            <Border x:Name="pnlGrid" Grid.Column="0" Background="{DynamicResource Card}" CornerRadius="14" ClipToBounds="True">
+            <Border x:Name="pnlGrid" Grid.Column="0" Background="{DynamicResource Card}" CornerRadius="8" ClipToBounds="True">
               <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="8,7,8,2">
                   <Border Background="{DynamicResource Field}" CornerRadius="8" Padding="2">
@@ -541,10 +544,10 @@
               </DockPanel>
             </Border>
             <GridSplitter x:Name="splGrid" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" ResizeBehavior="PreviousAndNext" ResizeDirection="Columns" Focusable="False" Cursor="SizeWE"/>
-            <Border Grid.Column="2" Background="{DynamicResource ViewerBg}" CornerRadius="14" ClipToBounds="True">
+            <Border Grid.Column="2" Background="{DynamicResource ViewerBg}" CornerRadius="8" ClipToBounds="True">
               <Grid>
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                <Border x:Name="pnlViewTools" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6,4" Background="{DynamicResource Card}" CornerRadius="9" Padding="3" Opacity="0.94">
+                <Border x:Name="pnlViewTools" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6,4" Background="{DynamicResource Card}" CornerRadius="6" Padding="3" Opacity="0.94">
                   <WrapPanel>
                     <RadioButton x:Name="rbZoomFit" Style="{StaticResource Seg}" GroupName="pzoom" Content="Fit" IsChecked="True"/>
                     <RadioButton x:Name="rbZoom100" Style="{StaticResource Seg}" GroupName="pzoom" Content="100%"/>
@@ -577,14 +580,14 @@
                   <Border x:Name="badgeDrop" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12" Background="#99000000" CornerRadius="7" Padding="8,3" Visibility="Collapsed" IsHitTestVisible="False">
                     <TextBlock x:Name="txtDrop" Foreground="#FBBF24" FontSize="11"/>
                   </Border>
-                  <Border x:Name="pnlPlayerBuild" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,18" MaxWidth="390" Background="#D90B0E14" CornerRadius="12" Padding="16,11" Visibility="Collapsed" IsHitTestVisible="False">
+                  <Border x:Name="pnlPlayerBuild" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,18" MaxWidth="390" Background="#D90B0E14" CornerRadius="8" Padding="16,11" Visibility="Collapsed" IsHitTestVisible="False">
                     <StackPanel>
                       <TextBlock x:Name="txtPlayerBuild" Text="Preparing preview…" Foreground="White" FontSize="13" FontWeight="SemiBold"/>
                       <TextBlock x:Name="txtPlayerBuildDetail" Foreground="#B3FFFFFF" FontSize="11.5" Margin="0,2,0,8" TextWrapping="Wrap"/>
                       <ProgressBar x:Name="pbPlayerBuild" Maximum="100" Height="4"/>
                     </StackPanel>
                   </Border>
-                  <Border x:Name="badgeBuffer" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#C0000000" CornerRadius="10" Padding="16,9" Visibility="Collapsed" IsHitTestVisible="False">
+                  <Border x:Name="badgeBuffer" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#C0000000" CornerRadius="8" Padding="16,9" Visibility="Collapsed" IsHitTestVisible="False">
                     <StackPanel Orientation="Horizontal">
                       <TextBlock Style="{StaticResource Ico}" Text="&#xE916;" FontSize="13" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
                       <TextBlock Text="Catching up with the preview…" Foreground="White" FontSize="12.5" VerticalAlignment="Center"/>
@@ -600,7 +603,7 @@
             </Border>
           </Grid>
 
-          <Border x:Name="playerStrip" Grid.Row="2" Margin="0,10,0,0" Height="82" CornerRadius="12" Background="{DynamicResource Card}" ClipToBounds="True">
+          <Border x:Name="playerStrip" Grid.Row="2" Margin="0,10,0,0" Height="82" CornerRadius="8" Background="{DynamicResource Card}" ClipToBounds="True">
             <Canvas x:Name="cvStrip" Background="Transparent" ClipToBounds="True" Cursor="Hand"/>
           </Border>
 
@@ -669,7 +672,7 @@
       </Border>
     </Grid>
 
-    <Border x:Name="playerDropHint" Grid.Row="1" Margin="18" Visibility="Collapsed" CornerRadius="12" BorderBrush="{DynamicResource AccentHi}" BorderThickness="2" Background="{DynamicResource DropBg}" IsHitTestVisible="False">
+    <Border x:Name="playerDropHint" Grid.Row="1" Margin="18" Visibility="Collapsed" CornerRadius="8" BorderBrush="{DynamicResource AccentHi}" BorderThickness="2" Background="{DynamicResource DropBg}" IsHitTestVisible="False">
       <TextBlock Text="Release to queue all sequences and preview the first" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
     </Border>
 
@@ -681,8 +684,8 @@
       </Grid.ColumnDefinitions>
       <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource LineSoft}" BorderThickness="0,0,1,0">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="14,20,14,14">
-          <TextBlock Text="SETTINGS" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Faint}" Margin="12,0,0,10"/>
+        <Grid Margin="8,14,8,14">
+        <StackPanel>
           <RadioButton x:Name="navSetGeneral" Style="{StaticResource SubNav}" GroupName="setnav" IsChecked="True" Tag="setGeneral">
             <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE74E;" Width="26" FontSize="13"/><TextBlock Text="Saving videos"/></StackPanel>
           </RadioButton>
@@ -720,12 +723,14 @@
             <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE81C;" Width="26" FontSize="13"/><TextBlock Text="Changelog"/></StackPanel>
           </RadioButton>
           <RadioButton x:Name="navSetAbout" Style="{StaticResource SubNav}" GroupName="setnav" Tag="setAbout">
-            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE946;" Width="26" FontSize="13"/><TextBlock Text="About"/></StackPanel>
+            <DockPanel><Ellipse x:Name="dotAbout" DockPanel.Dock="Right" Width="7" Height="7" Fill="{DynamicResource Accent}" Visibility="Collapsed" ToolTip="A new version is available"/><TextBlock Style="{StaticResource Ico}" Text="&#xE946;" Width="26" FontSize="13"/><TextBlock Text="About"/></DockPanel>
           </RadioButton>
         </StackPanel>
+        <Border x:Name="barSettings" Width="3" Height="16" CornerRadius="1.5" Background="{DynamicResource Accent}" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" Visibility="Hidden"/>
+        </Grid>
         </ScrollViewer>
       </Border>
-      <ScrollViewer x:Name="svSettings" Grid.Column="1" VerticalScrollBarVisibility="Auto">
+      <ScrollViewer x:Name="svSettings" Grid.Column="1" VerticalScrollBarVisibility="Visible">
         <Grid Margin="34,26,34,30" MaxWidth="820">
 
           <!-- SAVING VIDEOS -->
@@ -735,36 +740,107 @@
           </StackPanel>
           <StackPanel x:Name="setAbout" Visibility="Collapsed">
             <TextBlock Text="About" Style="{StaticResource PageTitle}" Margin="0,0,0,16"/>
-            <Border Style="{StaticResource CardBorder}">
+            <Border Style="{StaticResource CardBorder}" Padding="24,20">
               <DockPanel>
-                <Image Source="{DynamicResource Logo}" Width="58" Height="58" Margin="0,0,16,0"/>
+                <Image Source="{DynamicResource Logo}" Width="64" Height="64" Margin="0,0,20,0"/>
                 <Button DockPanel.Dock="Right" x:Name="btnCoffee" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Padding="0" AutomationProperties.Name="Buy me a coffee" ToolTip="Support Suraj-az on Buy Me a Coffee"/>
-                <StackPanel><TextBlock Text="Cobalt" FontSize="22" FontWeight="SemiBold"/>
-                  <TextBlock Text="by Suraj-az" Foreground="{DynamicResource Muted}"/>
-                  <TextBlock Text="Image sequence compiler" Style="{StaticResource Hint}"/></StackPanel>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="Cobalt" FontSize="20" FontWeight="SemiBold"/>
+                  <TextBlock Text="by Suraj-az" FontSize="14" Margin="0,1,0,0"/>
+                  <TextBlock Text="Review image sequences and turn them into videos" Style="{StaticResource RowSub}" Margin="0,4,12,0"/></StackPanel>
               </DockPanel>
             </Border>
-            <TextBlock Text="Updates" Style="{StaticResource CardTitle}" Margin="0,20,0,8"/>
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,5" Padding="16,10"><DockPanel><Button DockPanel.Dock="Right" x:Name="btnAboutChanges" MinWidth="135" Content="Changelog"/><TextBlock x:Name="txtAboutVersion" Text="Version" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel></Border>
-            <Border Style="{StaticResource CardBorder}" Padding="16,12">
+            <TextBlock Text="Updates" Style="{StaticResource SectionTitle}"/>
+            <Border Style="{StaticResource RowCard}">
               <StackPanel>
-                <DockPanel>
-                  <Button DockPanel.Dock="Right" x:Name="btnCheckUpdates" Content="Check for updates" MinWidth="135" Margin="8,0,0,0"/>
-                  <TextBlock x:Name="txtUpdate" Text="Check GitHub for a newer version." TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <DockPanel Style="{StaticResource Row}">
+                  <TextBlock x:Name="txtUpdateIcon" Style="{StaticResource RowIcon}" Text="&#xE895;"/>
+                  <Button x:Name="btnCheckUpdates" Style="{StaticResource RowButton}" Content="Check for updates"/>
+                  <Button x:Name="btnGetUpdate" Style="{StaticResource RowPrimary}" Content="Update now" Visibility="Collapsed"/>
+                  <Button x:Name="btnStopUpdate" Style="{StaticResource RowButton}" Content="Cancel" Visibility="Collapsed"/>
+                  <StackPanel VerticalAlignment="Center"><TextBlock x:Name="txtUpdate" Style="{StaticResource RowTitle}" Text="Look for a new version"/><TextBlock x:Name="txtUpdateHint" Style="{StaticResource RowSub}" Text=""/>
+                    <ProgressBar x:Name="pbUpdate" Height="3" Maximum="1" Margin="0,8,16,2" Visibility="Collapsed"/></StackPanel>
                 </DockPanel>
-                <Button x:Name="btnGetUpdate" Visibility="Collapsed" Style="{StaticResource Primary}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
-                <CheckBox x:Name="chkCheckUpdates" Content="Check automatically at startup, once a day" Margin="0,12,0,0"/>
+                <Border Style="{StaticResource RowLine}"/>
+                <DockPanel Style="{StaticResource Row}">
+                  <TextBlock x:Name="txtAboutVersionIcon" Style="{StaticResource RowIcon}" Text="&#xE8C8;"/>
+                  <Button x:Name="btnCopyVersion" Style="{StaticResource RowButton}" Content="Copy version"/>
+                  <StackPanel VerticalAlignment="Center"><TextBlock x:Name="txtAboutVersion" Style="{StaticResource RowTitle}" Text="Version"/><TextBlock x:Name="txtAboutVersionHint" Style="{StaticResource RowSub}" Text="Include this number when you report a problem"/></StackPanel>
+                </DockPanel>
+                <Border Style="{StaticResource RowLine}"/>
+                <DockPanel Style="{StaticResource Row}">
+                  <TextBlock x:Name="txtWhatsNewIcon" Style="{StaticResource RowIcon}" Text="&#xE81C;"/>
+                  <Button x:Name="btnAboutChanges" Style="{StaticResource RowButton}" Content="Changelog"/>
+                  <Button x:Name="btnNewChanges" Style="{StaticResource RowButton}" Visibility="Collapsed"><StackPanel Orientation="Horizontal"><TextBlock Text="Changelog"/><TextBlock Style="{StaticResource Ico}" Text="&#xE8A7;" FontSize="12" Margin="8,1,0,0"/></StackPanel></Button>
+                  <StackPanel VerticalAlignment="Center"><TextBlock x:Name="txtWhatsNew" Style="{StaticResource RowTitle}" Text="What’s new"/><TextBlock x:Name="txtWhatsNewHint" Style="{StaticResource RowSub}" Text="See what changed in each version"/></StackPanel>
+                </DockPanel>
+                <Border Style="{StaticResource RowLine}"/>
+                <DockPanel Style="{StaticResource Row}">
+                  <TextBlock Style="{StaticResource RowIcon}" Text="&#xE787;"/>
+                  <CheckBox x:Name="chkCheckUpdates" DockPanel.Dock="Right" Style="{StaticResource RowSwitch}" AutomationProperties.Name="Check for updates automatically"/>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource RowTitle}" Text="Check for updates automatically"/><TextBlock Style="{StaticResource RowSub}" Text="Once a day. Cobalt only asks GitHub for the latest version number."/></StackPanel>
+                </DockPanel>
               </StackPanel>
             </Border>
-            <TextBlock Text="Help" Style="{StaticResource CardTitle}" Margin="0,20,0,8"/>
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,5" Padding="16,10"><DockPanel><Button DockPanel.Dock="Right" x:Name="btnAboutGuide" MinWidth="135" Content="Open Guide"/><TextBlock Text="How to use Cobalt" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel></Border>
-            <TextBlock Text="Source code" Style="{StaticResource CardTitle}" Margin="0,20,0,8"/>
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,5" Padding="16,10"><DockPanel><Button DockPanel.Dock="Right" x:Name="btnGitHub" Content="Open GitHub" MinWidth="135"/><TextBlock Text="Suraj-az / Cobalt · GPLv3" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel></Border>
-            <TextBlock Text="Troubleshooting" Style="{StaticResource CardTitle}" Margin="0,20,0,8"/>
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,5" Padding="16,10"><DockPanel><Button DockPanel.Dock="Right" x:Name="btnAboutDeps" MinWidth="135" Content="Check setup"/><TextBlock Text="Bundled FFmpeg and hardware encoders" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel></Border>
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,5" Padding="16,10"><DockPanel><Button DockPanel.Dock="Right" x:Name="btnAboutActivity" MinWidth="135" Content="View activity"/><TextBlock Text="Recent activity" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel></Border>
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,5" Padding="16,10"><DockPanel><Button DockPanel.Dock="Right" x:Name="btnAboutLogs" MinWidth="135" Content="Open folder"/><TextBlock Text="Diagnostic logs" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel></Border>
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,5" Padding="16,10"><DockPanel><Button DockPanel.Dock="Right" x:Name="btnAboutSettings" MinWidth="135" Content="Open data folder"/><TextBlock Text="Preferences and presets" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel></Border>
+            <TextBlock Text="Help" Style="{StaticResource SectionTitle}"/>
+            <Border Style="{StaticResource RowCard}">
+              <StackPanel>
+                <DockPanel Style="{StaticResource Row}">
+                  <TextBlock Style="{StaticResource RowIcon}" Text="&#xE82D;"/>
+                  <Button x:Name="btnAboutGuide" Style="{StaticResource RowButton}" Content="Open Guide"/>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource RowTitle}" Text="Guide"/><TextBlock Style="{StaticResource RowSub}" Text="How to review, queue and export, with a search box"/></StackPanel>
+                </DockPanel>
+                <Border Style="{StaticResource RowLine}"/>
+                <DockPanel Style="{StaticResource Row}">
+                  <TextBlock Style="{StaticResource RowIcon}" Text="&#xE765;"/>
+                  <Button x:Name="btnAboutKeys" Style="{StaticResource RowButton}" Content="Shortcuts"/>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource RowTitle}" Text="Keyboard shortcuts"/><TextBlock Style="{StaticResource RowSub}" Text="See every shortcut and change it"/></StackPanel>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+            <TextBlock Text="Source code" Style="{StaticResource SectionTitle}"/>
+            <Border Style="{StaticResource RowCard}">
+              <StackPanel>
+                <DockPanel Style="{StaticResource Row}">
+                  <TextBlock Style="{StaticResource RowIcon}" Text="&#xE943;"/>
+                  <Button x:Name="btnGitHub" Style="{StaticResource RowButton}"><StackPanel Orientation="Horizontal"><TextBlock Text="Open GitHub"/><TextBlock Style="{StaticResource Ico}" Text="&#xE8A7;" FontSize="12" Margin="8,1,0,0"/></StackPanel></Button>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource RowTitle}" Text="Cobalt on GitHub"/><TextBlock Style="{StaticResource RowSub}" Text="Free and open source under the GNU General Public License v3.0"/></StackPanel>
+                </DockPanel>
+                <Border Style="{StaticResource RowLine}"/>
+                <DockPanel Style="{StaticResource Row}">
+                  <TextBlock Style="{StaticResource RowIcon}" Text="&#xEBE8;"/>
+                  <Button x:Name="btnReport" Style="{StaticResource RowButton}"><StackPanel Orientation="Horizontal"><TextBlock Text="New issue"/><TextBlock Style="{StaticResource Ico}" Text="&#xE8A7;" FontSize="12" Margin="8,1,0,0"/></StackPanel></Button>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource RowTitle}" Text="Report a problem"/><TextBlock Style="{StaticResource RowSub}" Text="Opens a new issue on GitHub. Nothing is sent until you submit it."/></StackPanel>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+            <TextBlock Text="Troubleshooting" Style="{StaticResource SectionTitle}"/>
+            <Border Style="{StaticResource RowCard}">
+              <StackPanel>
+                <DockPanel Style="{StaticResource Row}">
+                  <TextBlock Style="{StaticResource RowIcon}" Text="&#xE9D9;"/>
+                  <Button x:Name="btnAboutDeps" Style="{StaticResource RowButton}" Content="Check setup"/>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource RowTitle}" Text="Dependencies"/><TextBlock Style="{StaticResource RowSub}" Text="Check FFmpeg, codecs and hardware encoders"/></StackPanel>
+                </DockPanel>
+                <Border Style="{StaticResource RowLine}"/>
+                <DockPanel Style="{StaticResource Row}">
+                  <TextBlock Style="{StaticResource RowIcon}" Text="&#xE8FD;"/>
+                  <Button x:Name="btnAboutActivity" Style="{StaticResource RowButton}" Content="View activity"/>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource RowTitle}" Text="Activity"/><TextBlock Style="{StaticResource RowSub}" Text="What Cobalt did since it started"/></StackPanel>
+                </DockPanel>
+                <Border Style="{StaticResource RowLine}"/>
+                <DockPanel Style="{StaticResource Row}">
+                  <TextBlock Style="{StaticResource RowIcon}" Text="&#xE8B7;"/>
+                  <Button x:Name="btnAboutLogs" Style="{StaticResource RowButton}" Content="Open folder"/>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource RowTitle}" Text="Log folder"/><TextBlock x:Name="txtAboutLogsHint" Style="{StaticResource RowSub}" Text=""/></StackPanel>
+                </DockPanel>
+                <Border Style="{StaticResource RowLine}"/>
+                <DockPanel Style="{StaticResource Row}">
+                  <TextBlock Style="{StaticResource RowIcon}" Text="&#xE713;"/>
+                  <Button x:Name="btnAboutSettings" Style="{StaticResource RowButton}" Content="Open folder"/>
+                  <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource RowTitle}" Text="Settings, presets and notes"/><TextBlock x:Name="txtAboutDataHint" Style="{StaticResource RowSub}" Text=""/></StackPanel>
+                </DockPanel>
+              </StackPanel>
+            </Border>
           </StackPanel>
           <StackPanel x:Name="setGeneral">
             <TextBlock Text="Saving videos" Style="{StaticResource PageTitle}"/>
@@ -800,7 +876,7 @@
                   <TextBlock Text="If a video with that name already exists" Style="{StaticResource Label}"/>
                   <ComboBox x:Name="cbCollision"/>
                 </StackPanel>
-                <Border Background="{DynamicResource Field}" CornerRadius="10" Padding="14,10">
+                <Border Background="{DynamicResource Field}" CornerRadius="8" Padding="14,10">
                   <StackPanel>
                     <TextBlock Text="Example" Style="{StaticResource Label}" Margin="0,0,0,3"/>
                     <TextBlock x:Name="txtOutPreview" Foreground="{DynamicResource AccentHi}" FontFamily="{StaticResource Mono}" FontSize="11.5" TextWrapping="Wrap"/>
@@ -830,7 +906,7 @@
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
               <StackPanel>
                 <DockPanel Margin="0,0,0,14">
-                  <Border DockPanel.Dock="Right" Background="{DynamicResource Field}" CornerRadius="9" Padding="3">
+                  <Border DockPanel.Dock="Right" Background="{DynamicResource Field}" CornerRadius="6" Padding="3">
                     <StackPanel Orientation="Horizontal">
                       <RadioButton x:Name="rbModeSystem" Style="{StaticResource Seg}" GroupName="tmode" Content="Match Windows"/>
                       <RadioButton x:Name="rbModeDark" Style="{StaticResource Seg}" GroupName="tmode" Content="Dark"/>
@@ -851,7 +927,7 @@
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
               <StackPanel>
                 <DockPanel>
-                  <Border DockPanel.Dock="Right" Background="{DynamicResource Field}" CornerRadius="9" Padding="3" VerticalAlignment="Center">
+                  <Border DockPanel.Dock="Right" Background="{DynamicResource Field}" CornerRadius="6" Padding="3" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
                       <RadioButton x:Name="rbAnimMax" Style="{StaticResource Seg}" GroupName="anim" Content="Full"/>
                       <RadioButton x:Name="rbAnimSubtle" Style="{StaticResource Seg}" GroupName="anim" Content="Subtle"/>
@@ -1042,7 +1118,7 @@
                 <WrapPanel Margin="0,0,0,8">
                   <Button x:Name="btnOpenBin" Content="Open bin folder" Margin="0,0,8,8"/>
                 </WrapPanel>
-                <TextBlock Style="{StaticResource Hint}" Text="FFmpeg and FFprobe are bundled. Run setup again to repair or update them."/>
+                <TextBlock Style="{StaticResource Hint}" Text="Setup installed these. Run Cobalt Setup again and choose Repair to replace them."/>
               </StackPanel>
             </Border>
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
@@ -1098,7 +1174,7 @@
     <!-- ===================== GUIDE PAGE ===================== -->
     <Grid x:Name="pageGuide" Grid.Column="1" Visibility="Collapsed">
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-      <DockPanel Margin="34,22,34,14" MaxWidth="940">
+      <DockPanel Margin="34,26,44,14" MaxWidth="820">
           <Button x:Name="btnClearGuide" DockPanel.Dock="Right" Content="Clear" Margin="8,0,0,0" Visibility="Collapsed"/>
           <Grid DockPanel.Dock="Right" Width="250" VerticalAlignment="Center">
             <TextBox x:Name="txtGuideSearch" Padding="34,7,10,7" AutomationProperties.Name="Search the guide"/>
@@ -1107,8 +1183,8 @@
           </Grid>
           <TextBlock Text="Guide" Style="{StaticResource PageTitle}"/>
         </DockPanel>
-      <ScrollViewer x:Name="svGuide" Grid.Row="1" VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="34,0,34,34" MaxWidth="940">
+      <ScrollViewer x:Name="svGuide" Grid.Row="1" VerticalScrollBarVisibility="Visible">
+        <StackPanel Margin="34,0,34,34" MaxWidth="820">
           <TextBlock x:Name="txtGuideResults" Style="{StaticResource PageSub}"/>
           <StackPanel x:Name="pnlGuideIntro">
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
@@ -1155,7 +1231,7 @@
               <TextBox IsReadOnly="True" FontFamily="{StaticResource Mono}" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource CodeText}"
                        Text="Cobalt.exe &quot;D:\Renders\Shot010&quot; [-AutoStart]&#x0a;Cobalt.exe -Cli -Path &quot;D:\Renders&quot; -Recurse&#x0a;    [-Preset &quot;Fast MP4&quot;] [-OutDir &quot;D:\Out&quot;]"/>
               <TextBlock Style="{StaticResource Hint}" Margin="0,18,0,0" Foreground="{DynamicResource Muted}"
-                         Text="FFmpeg and FFprobe are included with Cobalt. See the FFmpeg license in the installed bin folder."/>
+                         Text="Setup installs FFmpeg and FFprobe with Cobalt. Their license is in the installed bin folder."/>
             </StackPanel>
           </Border>
         </StackPanel>
@@ -1163,11 +1239,11 @@
     </Grid>
 
     <!-- ===================== LOG PAGE ===================== -->
-    <Grid x:Name="pageLog" Grid.Column="1" Visibility="Collapsed" Margin="18,16,18,18">
+    <Grid x:Name="pageLog" Grid.Column="1" Visibility="Collapsed" Margin="34,26,34,26">
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
       <StackPanel Margin="0,0,0,8">
         <DockPanel Margin="0,0,0,8">
-        <TextBlock Text="Activity" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <TextBlock Text="Activity" Style="{StaticResource PageTitle}" Margin="0"/>
         <TextBlock x:Name="txtLogInfo" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Foreground="{DynamicResource Muted}" FontSize="12" VerticalAlignment="Center" Margin="14,0,0,0"/>
         </DockPanel>
         <WrapPanel>
@@ -1187,31 +1263,23 @@
 
     </Grid>
     <!-- ===================== STARTUP / DEPENDENCY OVERLAY ===================== -->
-    <Grid x:Name="gridOverlay" Grid.RowSpan="2" Background="{DynamicResource Overlay}" Panel.ZIndex="50">
-      <Border Width="560" Style="{StaticResource CardBorder}" Padding="30,28" VerticalAlignment="Center" HorizontalAlignment="Center">
-        <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="0" Opacity="0.35" Color="#000000"/></Border.Effect>
-        <StackPanel>
-          <StackPanel Orientation="Horizontal">
-            <Image Source="{DynamicResource Logo}" Width="44" Height="44"/>
-            <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-              <TextBlock x:Name="txtSetupTitle" Text="Getting Cobalt ready" FontSize="19" FontWeight="SemiBold"/>
-              <TextBlock Text="Checking everything Cobalt needs before it starts" Foreground="{DynamicResource Muted}" FontSize="12"/>
-            </StackPanel>
-          </StackPanel>
-          <StackPanel x:Name="pnlChecks" Margin="0,22,0,6"/>
-          <ProgressBar x:Name="pbSetup" Maximum="100" Value="0" Margin="0,10,0,8"/>
-          <TextBlock x:Name="txtSetupStatus" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"/>
-          <WrapPanel x:Name="pnlSetupButtons" Margin="0,18,0,0" Visibility="Collapsed">
-            <Button x:Name="btnSetupRetry" Content="Retry" Margin="0,0,8,8"/>
-            <Button x:Name="btnSetupQuit" Content="Quit" Margin="0,0,8,8"/>
+    <Grid x:Name="gridOverlay" Grid.RowSpan="2" Background="{DynamicResource Bg}" Panel.ZIndex="50">
+      <StackPanel Width="440" VerticalAlignment="Center" HorizontalAlignment="Center">
+          <Image Source="{DynamicResource Logo}" Width="88" Height="88"/>
+          <TextBlock x:Name="txtSetupTitle" Text="Cobalt" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="28" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,12,0,0"/>
+          <TextBlock x:Name="txtSetupStatus" Foreground="{DynamicResource Muted}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0"/>
+          <ProgressBar x:Name="pbSetup" Maximum="100" Value="0" Height="3" Width="200" Margin="0,22,0,0"/>
+          <Border x:Name="cardChecks" Style="{StaticResource CardBorder}" Padding="16,14,16,6" Margin="0,20,0,0" Visibility="Collapsed"><StackPanel x:Name="pnlChecks"/></Border>
+          <WrapPanel x:Name="pnlSetupButtons" HorizontalAlignment="Center" Margin="0,20,0,0" Visibility="Collapsed">
+            <Button x:Name="btnSetupQuit" Content="Quit" MinWidth="120" Margin="0,0,8,0"/>
+            <Button x:Name="btnSetupRetry" Content="Try again" MinWidth="120" Style="{StaticResource Primary}"/>
           </WrapPanel>
-        </StackPanel>
-      </Border>
+      </StackPanel>
     </Grid>
 
     <!-- toast -->
     <Border x:Name="toast" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,110" Background="{DynamicResource ToastBg}" BorderBrush="{DynamicResource ToastLine}" BorderThickness="1"
-            CornerRadius="12" Padding="16,10" Visibility="Collapsed" Panel.ZIndex="40" IsHitTestVisible="False">
+            CornerRadius="8" Padding="16,10" Visibility="Collapsed" Panel.ZIndex="40" IsHitTestVisible="False">
       <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.4" Color="#000000"/></Border.Effect>
       <StackPanel Orientation="Horizontal">
         <TextBlock x:Name="txtToast" Foreground="{DynamicResource Text}" FontSize="12.5" VerticalAlignment="Center"/>

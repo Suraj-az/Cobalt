@@ -1,7 +1,9 @@
 ﻿# Builds Cobalt.exe from the C# sources in .\src with the C# compiler that ships with Windows (.NET Framework 4.8).
-# Usage:  powershell -ExecutionPolicy Bypass -File build.ps1 [-Out path] [-Debug] [-UpdateApp]
-# Builds to build\Cobalt.exe. -UpdateApp then also replaces the Cobalt.exe in this folder, if you maintain a local setup copy.
-param([string]$Out = (Join-Path $PSScriptRoot 'build\Cobalt.exe'), [switch]$Debug, [switch]$UpdateApp, [switch]$TestHarness)
+# Usage:  powershell -ExecutionPolicy Bypass -File build.ps1 [-Out path] [-Debug] [-Bundle] [-UpdateApp]
+# Builds the installer to build\Cobalt.exe. It downloads FFmpeg from its publisher during setup (src\MediaTools.cs).
+# -Bundle packs FFmpeg into the installer instead. Keep that one private: see THIRD-PARTY.md before you share it.
+# -UpdateApp then also replaces the Cobalt.exe in this folder, if you maintain a local setup copy.
+param([string]$Out = (Join-Path $PSScriptRoot 'build\Cobalt.exe'), [switch]$Debug, [switch]$UpdateApp, [switch]$Bundle, [switch]$TestHarness)
 $ErrorActionPreference = 'Stop'
 if ($TestHarness -and ($UpdateApp -or !$env:TEST_RUN_DIR -or [IO.Path]::GetFullPath($Out) -ne (Join-Path $env:TEST_RUN_DIR 'app\Cobalt.exe'))) { throw 'Test builds require the test runner output directory.' }
 if ($UpdateApp -and (Test-Path (Join-Path $PSScriptRoot '.git') -PathType Leaf)) { throw 'This is a ticket worktree. Run -UpdateApp in the main Cobalt folder, after the change is on dev.' }
@@ -31,16 +33,17 @@ if ($LASTEXITCODE -ne 0 -or $errs.Count) { Remove-Item $tmp -ErrorAction Silentl
 # Only setup carries the compressed payload.
 if (!$TestHarness) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $pins = @{
-        'ffmpeg.exe' = 'ED8F66CB877087A96F5BBB40A2944F0E764F2AD8870D5CB647360D912E62BC07'
-        'ffprobe.exe' = 'DF0199F606FAA88E9AD192732A7C3987ACFB647663534C297772E17730611A08'
-        'FFmpeg-LICENSE.txt' = '8CEB4B9EE5ADEDDE47B31E975C1D90C73AD27B6B165A1DCD80C7C545EB65B903'
-    }
-    $bin = Join-Path $PSScriptRoot 'build\deps'
-    if (!(Test-Path $bin)) { $bin = Join-Path $PSScriptRoot 'bin' }
-    if (!(Test-Path $bin)) { $bin = Join-Path (Split-Path (git rev-parse --path-format=absolute --git-common-dir)) 'bin' }
     $zip = "$tmp.$([Guid]::NewGuid()).zip"
-    if (!(Test-Path (Join-Path $bin 'ffmpeg.exe'))) { throw 'Run tools\fetch-deps.ps1 before building setup.' }
+    $pins = @{}
+    if ($Bundle) {
+        $pins = @{
+            'ffmpeg.exe' = 'ED8F66CB877087A96F5BBB40A2944F0E764F2AD8870D5CB647360D912E62BC07'
+            'ffprobe.exe' = 'DF0199F606FAA88E9AD192732A7C3987ACFB647663534C297772E17730611A08'
+            'FFmpeg-LICENSE.txt' = '8CEB4B9EE5ADEDDE47B31E975C1D90C73AD27B6B165A1DCD80C7C545EB65B903'
+        }
+        $bin = Join-Path $PSScriptRoot 'build\deps'
+        if (!(Test-Path (Join-Path $bin 'ffmpeg.exe'))) { throw 'Run tools\fetch-deps.ps1 before building setup with -Bundle.' }
+    }
     $archive = [IO.Compression.ZipFile]::Open($zip, 'Create')
     try {
         foreach ($name in $pins.Keys) {

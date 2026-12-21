@@ -84,7 +84,7 @@ namespace Cobalt
         public static string Describe()
         {
             string m = "Installed on this PC";
-            return m + "\nProgram: " + Root + "\nSettings, presets and notes: " + DataDir + "\nPreview cache and thumbnails: " + CacheDir + "\nLog files: " + Logs + "\nBundled FFmpeg: " + Bin;
+            return m + "\nProgram: " + Root + "\nSettings, presets and notes: " + DataDir + "\nPreview cache and thumbnails: " + CacheDir + "\nLog files: " + Logs + "\nFFmpeg: " + Bin;
         }
     }
 

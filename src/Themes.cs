@@ -114,6 +114,7 @@ namespace Cobalt
             p["Overlay"] = "#F2" + b.Bg.TrimStart('#'); p["DropBg"] = "#26" + a.TrimStart('#');
             p["HoverOverlay"] = b.Dark ? "#14FFFFFF" : "#0C000000";
             p["ViewerBg"] = b.Dark ? Mix(b.Bg, "#000000", 0.6) : "#1B1E24";
+            p["AccentFill"] = Mix(a, "#000000", 0.13);   // dark enough for white text
             p["GradA"] = Mix(a, "#000000", 0.1); p["GradB"] = Mix(a, "#FFFFFF", 0.28);
             p["GradHiA"] = a; p["GradHiB"] = Mix(a, "#FFFFFF", 0.42);
             return p;
@@ -185,10 +186,13 @@ namespace Cobalt
         // animation timings that are baked into the theme XAML
         public static string ThemeXaml(string xaml, string level)
         {
-            string[] v = level == "off" ? new[] { "0:0:0", "0:0:0", "0:0:0", "0", "1", "None" }
-                       : level == "subtle" ? new[] { "0:0:0.08", "0:0:0.12", "0:0:0.16", "3", "0.985", "Fade" }
-                       : new[] { "0:0:0.14", "0:0:0.22", "0:0:0.34", "12", "0.96", "Slide" };
-            return xaml.Replace("{{F}}", v[0]).Replace("{{M}}", v[1]).Replace("{{L}}", v[2]).Replace("{{SLIDE}}", v[3]).Replace("{{PRESS}}", v[4]).Replace("{{POP}}", v[5]);
+            // hover, switch, content, distance in units, pressed size, menu, menu start
+            string[] v = level == "off" ? new[] { "0:0:0", "0:0:0", "0:0:0", "0", "1", "0:0:0", "1", "0" }
+                       : level == "subtle" ? new[] { "0:0:0.08", "0:0:0.1", "0:0:0.12", "0", "1", "0:0:0.08", "0", "0" }
+                       : new[] { "0:0:0.083", "0:0:0.15", "0:0:0.167", "8", "0.985", "0:0:0.1", "0", "-6" };
+            string[] k = { "F", "M", "L", "SLIDE", "PRESS", "O", "FROM", "DROP" };
+            for (int i = 0; i < k.Length; i++) xaml = xaml.Replace("{{" + k[i] + "}}", v[i]);
+            return xaml;
         }
     }
 

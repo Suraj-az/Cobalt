@@ -96,6 +96,8 @@ namespace Cobalt
                 try { Installer.Deploy(payload(true), target); throw new Exception("Ignored locked probe"); }
                 catch (IOException) { Check("setup rollback", File.ReadAllText(ff) == "old"); }
             Installer.Deploy(payload(true), target);
+            Web.Explain(new IOException());
+            Check("downloads use TLS 1.2", System.Net.ServicePointManager.SecurityProtocol == System.Net.SecurityProtocolType.Tls12);
             Check("successful repair", File.ReadAllBytes(probe).Single() == 1 && File.ReadAllBytes(ff).Single() == 1);
         }
 

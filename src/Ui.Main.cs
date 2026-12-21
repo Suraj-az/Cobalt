@@ -37,9 +37,9 @@ namespace Cobalt
             {
                 app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
                 SetTheme();
-                ShowWelcome();
+                int code = ShowSetup();
                 U.TryDeleteDir(AppEnv.Temp);
-                return 0;
+                return Args.Uninstall && Args.Screenshot == null ? code : 0;
             }
 
             Win = (Window)XamlReader.Parse(Res("Main.xaml"));
@@ -47,7 +47,9 @@ namespace Cobalt
             BindFields();
             Win.Title = "Cobalt · " + AppEnv.Tagline;
             lstJobs.ItemsSource = Jobs;
-            txtAboutVersion.Text = "Version " + AppEnv.Version + "  ·  " + AppEnv.Tagline;
+            txtAboutVersion.Text = "Version " + AppEnv.Version;
+            txtWhatsNew.Text = "What’s new in " + AppEnv.Version;
+            txtAboutDataHint.Text = AppEnv.DataDir;
             txtAppPaths.Text = AppEnv.Describe();
 
             Hash ui = UI_;
@@ -126,6 +128,8 @@ namespace Cobalt
             txtGuideSearch.TextChanged += (s, e) => UpdateGuide(txtGuideSearch.Text);
             RadioButton[] nav = { navSetGeneral, navSetAppearance, navSetPerformance, navSetPlayer, navSetShortcuts, navSetScan, navSetWatch, navSetLogs, navSetSystem, navGuide, navLog, navSetChanges, navSetAbout };
             UIElement[] pages = { setGeneral, setAppearance, setPerformance, setPlayer, setShortcuts, setScan, setWatch, setLogs, setSystem, pageGuide, pageLog, setChanges, setAbout };
+            _settingsNav = nav;
+            Win.Loaded += (s, e) => GlideNav(false);
             foreach (RadioButton n in nav)
                 n.Checked += (s, e) =>
                 {
@@ -136,6 +140,9 @@ namespace Cobalt
                     CobaltPlayer.SmoothScroll.Reset(svSettings);
                     if (tag == "pageGuide") CobaltPlayer.SmoothScroll.Reset(svGuide);
                     if (tag == "pageLog") txtLogInfo.Text = Runner.LogDir(Settings);
+                    if (tag == "setAbout") txtAboutLogsHint.Text = Runner.LogDir(Settings);
+                    Appear(pages.First(p => ((FrameworkElement)p).Name == tag));
+                    GlideNav();
                 };
             // theme mode + animation level
             foreach (RadioButton rb in new[] { rbModeSystem, rbModeDark, rbModeLight })
@@ -170,13 +177,14 @@ namespace Cobalt
             btnAboutGuide.Click += (s, e) => navGuide.IsChecked = true;
             btnAboutActivity.Click += (s, e) => navLog.IsChecked = true;
             btnAboutChanges.Click += (s, e) => navSetChanges.IsChecked = true;
+            btnAboutKeys.Click += (s, e) => navSetShortcuts.IsChecked = true;
             btnAboutDeps.Click += (s, e) => navSetSystem.IsChecked = true;
             btnAboutLogs.Click += (s, e) => OpenPath(Runner.LogDir(Settings));
             btnAboutSettings.Click += (s, e) => OpenPath(AppEnv.DataDir);
             using (var source = typeof(MainUi).Assembly.GetManifestResourceStream("coffee.png"))
             {
                 var logo = BitmapFrame.Create(source, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-                btnCoffee.Content = new Image { Source = logo, Width = 142, Stretch = Stretch.Uniform };
+                btnCoffee.Content = new Image { Source = logo, Width = 150, Stretch = Stretch.Uniform };
             }
             btnCoffee.Click += (s, e) => {
                 try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://buymeacoffee.com/suraj.az") { UseShellExecute = true }); }
@@ -405,7 +413,7 @@ namespace Cobalt
 
         void OnClosing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            if (!ForceClose && !Restart && _tray != null && chkBackground.IsChecked == true)
+            if (!ForceClose && !Restart && !_leaving && _tray != null && chkBackground.IsChecked == true)
             {
                 e.Cancel = true;
                 Win.Hide();
@@ -502,7 +510,7 @@ namespace Cobalt
                 Settings = Conf.Defaults();
                 Settings.H("Deps")["HwCache"] = keepHw ?? new Hash();
                 WriteSettingsToUi(); WriteEncodeToUi(Enc); UpdatePresetCombo("");
-                SetTheme(); UpdateThemeCards(); UpdateAccentSwatches(); chkCheckUpdates.IsChecked = true; UpdateEncodeVisibility();
+                SetTheme(); UpdateThemeCards(); UpdateAccentSwatches(); chkCheckUpdates.IsChecked = true; ShowUpdate(); UpdateEncodeVisibility();
                 SetComboQuiet(cbScale, "100");
                 UpdateHotkeyMap(); UpdateHotkeyList();
                 SaveSettings();
@@ -519,14 +527,9 @@ namespace Cobalt
             btnUninstall.Click += (s, e) =>
             {
                 string exe = Path.Combine(AppEnv.InstallDir, "Cobalt.exe");
-                if (Installer.RunningInstalled())
-                {
-                    string b = Ask("Uninstall Cobalt", "Cobalt will close and remove itself from this PC.\n\nYour settings, presets, frame notes, preview cache and logs can be kept for a later install, or removed as well:\n" + Installer.DataFolderList(),
-                        new[] { "Uninstall, keep my files", "Uninstall and delete my files", "Cancel" }, "warn").Button;
-                    if (b == "Cancel") return;
-                    LaunchAfter = exe; LaunchArgs = "-Uninstall -Quiet" + (b.Contains("delete") ? " -RemoveData" : ""); ForceClose = true; Win.Close();
-                }
-                else Process.Start(exe, "-Uninstall");
+                if (!Installer.RunningInstalled()) return;
+                // the setup window asks what to keep, once this one is closed
+                CloseAndRun(exe, "-Uninstall");
             };
             btnCacheFolder.Click += delegate {
                 string[] folders = PickFolders("Choose a location for previews", false, txtCacheFolder.Text);

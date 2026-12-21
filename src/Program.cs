@@ -16,7 +16,7 @@ namespace Cobalt
     public class Options
     {
         public List<string> Paths = new List<string>();
-        public bool ExplorerScan, Cli, Recurse, NoInstall, AutoStart, Install, Uninstall, RemoveData, Quiet, ShowConsole;
+        public bool ExplorerScan, Cli, Recurse, NoInstall, AutoStart, Install, Update, Uninstall, RemoveData, Quiet, ShowConsole;
         public string Preset, OutDir, Screenshot, ScreenshotPage = "queue";
 
         // accepts -Name value / -Switch (case-insensitive, like the old PowerShell parameters); anything else is a path
@@ -38,6 +38,7 @@ namespace Cobalt
                         case "noinstall": o.NoInstall = true; break;
                         case "autostart": o.AutoStart = true; break;
                         case "install": o.Install = true; break;
+                        case "update": o.Update = true; break;
                         case "uninstall": o.Uninstall = true; break;
                         case "removedata": o.RemoveData = true; break;
                         case "quiet": o.Quiet = true; break;
@@ -64,16 +65,12 @@ namespace Cobalt
         [DllImport("kernel32.dll")] static extern bool AttachConsole(int pid);
         [DllImport("kernel32.dll")] static extern bool AllocConsole();
 
-        // Cobalt.exe -Install [-Quiet]: the same as Settings › Install on this PC
-        static int InstallFromCommandLine(bool quiet)
+        // CobaltSetup.exe -Install -Quiet: no window, for scripts. Without -Quiet the setup window opens.
+        static int InstallFromCommandLine()
         {
-            string msg; int code = 0;
-            if (Installer.RunningInstalled()) msg = "This is already the installed copy (" + AppEnv.InstallDir + ").";
-            else
-                try { Installer.Install(AppEnv.InstallDir, false, false); msg = "Cobalt " + AppEnv.Version + " is installed in " + AppEnv.InstallDir + ".\n\nOpen it from the Start menu or the desktop shortcut."; }
-                catch (Exception ex) { msg = "Install failed: " + ex.Message; code = 1; }
-            if (!quiet) System.Windows.Forms.MessageBox.Show(msg, "Install Cobalt", System.Windows.Forms.MessageBoxButtons.OK, code == 0 ? System.Windows.Forms.MessageBoxIcon.Information : System.Windows.Forms.MessageBoxIcon.Error);
-            return code;
+            if (Installer.RunningInstalled()) return 0;
+            try { Installer.Install(AppEnv.InstallDir, false, false); return 0; }
+            catch (Exception) { return 1; }
         }
 
         [STAThread]
@@ -87,8 +84,9 @@ namespace Cobalt
 #if TEST_HARNESS
             if (!Smoke.Configure()) return 91;
 #endif
-            if (opt.Uninstall) return Installer.Uninstall(opt.Quiet, opt.RemoveData);
-            if (opt.Install && opt.Quiet) return InstallFromCommandLine(true);
+            if (opt.Uninstall && opt.Quiet) return Installer.Uninstall(opt.RemoveData);
+            if (opt.Uninstall) AppEnv.NeedsChoice = true;   // the setup window asks first
+            if (opt.Install && opt.Quiet) return InstallFromCommandLine();
             if (AppEnv.NeedsChoice && opt.Cli) return 2;
             if (opt.Cli)
             {

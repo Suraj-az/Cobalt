@@ -60,14 +60,14 @@ namespace Cobalt
             gridOverlay.BeginAnimation(UIElement.OpacityProperty, null);
             gridOverlay.Opacity = 1; gridOverlay.Visibility = Visibility.Visible;
             pnlSetupButtons.Visibility = Visibility.Collapsed;
-            txtSetupTitle.Text = "Getting Cobalt ready";
+            txtSetupTitle.Text = "Cobalt"; ShowIf(cardChecks, false); ShowIf(pbSetup, true);
             pnlChecks.Children.Clear();
             _rows = new Dictionary<string, CheckRow>();
             foreach (string[] s in SetupSteps) _rows[s[0]] = NewCheckRow(s[1], pnlChecks);
-            pbSetup.Value = 0; txtSetupStatus.Text = "Starting checks…";
+            pbSetup.Value = 0; txtSetupStatus.Text = "Getting ready…";
             Hash S = Settings;
             Dispatcher disp = Win.Dispatcher;
-            Action<string, string, string> report = (key, state, text) => disp.BeginInvoke(new Action(() => { SetCheckRow(_rows[key], state, text); if (state == "run") txtSetupStatus.Text = "Checking " + _rows[key].Name + "…"; }));
+            Action<string, string, string> report = (key, state, text) => disp.BeginInvoke(new Action(() => { SetCheckRow(_rows[key], state, text); }));
             Action<int> progress = i => disp.BeginInvoke(new Action(() => pbSetup.Value = 100.0 * i / SetupSteps.Length));
 
             Task.Run(() =>
@@ -93,7 +93,7 @@ namespace Cobalt
                             if (ff == null || ver == null)
                             {
                                 report(key, "fail", "Repair required");
-                                return Tuple.Create<string, FFInfo, FFCaps, Dictionary<string, bool>>("Bundled FFmpeg or FFprobe is missing or damaged. Run Cobalt Setup again to repair the installation.", null, null, null);
+                                return Tuple.Create<string, FFInfo, FFCaps, Dictionary<string, bool>>("FFmpeg is missing or damaged. Run Cobalt Setup again and choose Repair.", null, null, null);
                             }
                             ff.Version = ver;
                             report(key, "ok", ver + " · " + ff.Source);
@@ -166,7 +166,7 @@ namespace Cobalt
 
         void ShowSetupFailure(string msg)
         {
-            txtSetupTitle.Text = "Cobalt needs your help";
+            txtSetupTitle.Text = "Cobalt needs a repair"; ShowIf(cardChecks, true); ShowIf(pbSetup, false);
             txtSetupStatus.Text = msg;
             pnlSetupButtons.Visibility = Visibility.Visible;
             Log(msg, "error");
@@ -175,8 +175,9 @@ namespace Cobalt
         void CompleteSetup()
         {
             Ready = true;
-            CheckForUpdates(false);
-            pbSetup.Value = 100; txtSetupStatus.Text = "All set.";
+            RestoreUpdate(); CheckForUpdates(false);
+            if (AppEnv.Mode == "installed") Task.Run(() => Release.TidyDownloads(new Version(AppEnv.Version)));
+            pbSetup.Value = 100;
             txtFFPath.Text = FF.FFmpeg + "   (" + FF.Version + ")";
             pnlDepsList.Children.Clear();
             foreach (string[] s in SetupSteps) { CheckRow src = _rows[s[0]]; SetCheckRow(NewCheckRow(src.Name, pnlDepsList), src.State, src.Text); }
@@ -188,9 +189,8 @@ namespace Cobalt
             UpdateEncodeVisibility();
             SaveSettings();
             foreach (string[] s in SetupSteps) { CheckRow r = _rows[s[0]]; Log("Check · " + r.Name + ": " + r.Text, r.State == "warn" ? "warn" : "info"); }
-            DoubleAnimation anim = new DoubleAnimation(1, 0, new Duration(TimeSpan.FromMilliseconds(350))) { BeginTime = TimeSpan.FromMilliseconds(450) };
-            anim.Completed += delegate { gridOverlay.Visibility = Visibility.Collapsed; };
-            gridOverlay.BeginAnimation(UIElement.OpacityProperty, anim);
+            if (Anim == null) gridOverlay.Visibility = Visibility.Collapsed;
+            else Motion.FadeOut(gridOverlay, 0.2, () => gridOverlay.Visibility = Visibility.Collapsed);
             int days = Settings.H("Logging").I("RetentionDays");
             if (days > 0)
                 Task.Run(() =>

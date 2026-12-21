@@ -60,7 +60,7 @@
 - Use the row menu to pin settings, add another delivery, check frame health or schedule a job. Search filters the list. All enabled jobs still compile.
 - Set up a watch folder to import renders as they settle. Leave automatic compilation off if you want to review each job first. Queue recovery restores jobs disabled for review.
 - Under Settings → FFmpeg & system, enable Explorer commands to scan selected files, folders or the folder background. Windows 11 may show them under Show more options.
-- Under Settings → About, check for updates, open the repository or review the changelog. Close Cobalt before running a downloaded installer.
+- Under Settings → About, check for updates, open the repository or review the changelog. Update now downloads the new version. Install now closes Cobalt and opens Setup.
 
 ## Command line (headless)
 

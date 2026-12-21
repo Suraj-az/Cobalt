@@ -38,7 +38,7 @@ function Find-Tool([string]$Name) {
 }
 
 # Compile the ordinary application too. Only run the instrumented copy.
-& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'build.ps1') -Out "$work\release-check\Cobalt.exe"
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'build.ps1') -Out "$work\release-check\Cobalt.exe" -Bundle
 Write-Check 'standard build' ($LASTEXITCODE -eq 0) -Duration $stage.ElapsedMilliseconds
 if ($script:failed) { exit 1 }
 $stage.Restart()
@@ -164,7 +164,7 @@ function Test-PageImage([string]$File) {
 foreach ($page in 'empty', 'welcome', 'finished', 'queue', 'player', 'settings:general', 'settings:appearance', 'settings:shortcuts', 'settings:system', 'settings:about', 'settings:changes', 'guide', 'log') {
     $png = "$work\shots\$($page.Replace(':', '-')).png"
     $env:COBALT_SHOT_WELCOME = if ($page -in 'welcome','finished') { '1' } else { $null }
-    $env:COBALT_SHOT_DONE = if ($page -eq "finished") { "1" } else { $null }
+    $env:COBALT_SHOT_SETUP = if ($page -eq 'finished') { 'done' } elseif ($page -eq 'welcome') { 'install' } else { $null }
     $arg = "-Screenshot `"$png`" -ScreenshotPage $(if ($page -in 'welcome','finished') { 'queue' } else { $page })"
     if ($page -eq 'queue') { $arg = "-Scan `"$work\seq\shot_0001.png`" " + $arg }
     if ($page -eq 'player') { $arg = "-Scan `"$work\seq\.`" " + $arg }
@@ -197,7 +197,7 @@ foreach ($page in 'empty', 'welcome', 'finished', 'queue', 'player', 'settings:g
     }
     $proc.Dispose()
 }
-$env:COBALT_SHOT_WELCOME = $null
+$env:COBALT_SHOT_WELCOME = $null; $env:COBALT_SHOT_SETUP = $null
 Write-Check 'no crash log' (-not (Test-Path "$work\app\cobalt-crash.log"))
 Write-Check 'screenshots saved no settings' (-not (Test-Path "$work\app\settings.json"))
 Write-Output "Pictures to look at: $work\shots"

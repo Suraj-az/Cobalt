@@ -102,7 +102,7 @@ namespace Cobalt
             bool prev = Loading; Loading = true;
             string m = UI_.S("Mode");
             (m == "system" ? rbModeSystem : m == "light" ? rbModeLight : rbModeDark).IsChecked = true;
-            string a = AnimLevel;
+            string a = AnimChoice;
             (a == "subtle" ? rbAnimSubtle : a == "off" ? rbAnimOff : rbAnimMax).IsChecked = true;
             Loading = prev;
         }
@@ -162,18 +162,7 @@ namespace Cobalt
         {
             string f = (filter ?? "").Trim();
             pnlGuide.Children.Clear();
-            if (pnlChanges.Children.Count == 0)
-            {
-                foreach (string line in Res("CHANGELOG.md").Split('\n').Select(x => x.Trim()))
-                {
-                    bool heading = line.StartsWith("## ");
-                    if (!heading && !line.StartsWith("- ")) continue;
-                    TextBlock t = Txt(heading ? line.Substring(3) : "•  " + line.Substring(2),
-                        heading ? "Text" : "Muted", heading ? 15 : 13, heading);
-                    t.Margin = T(0, heading ? 12 : 5, 0, 2);
-                    pnlChanges.Children.Add(t);
-                }
-            }
+            if (pnlChanges.Children.Count == 0) FillChangelog(pnlChanges);
             int shown = 0;
             string[] terms = f.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
             Func<string, bool> has = text => terms.All(term => text.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0);

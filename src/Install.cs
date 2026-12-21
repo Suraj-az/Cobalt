@@ -90,19 +90,42 @@ namespace Cobalt
             finally { U.TryDelete(temp); }
         }
 
+        // An installer made with "build.ps1 -Bundle" carries FFmpeg itself.
+        internal static bool HasTools
+        {
+            get
+            {
+                if (_hasTools == null)
+                    using (var payload = typeof(Installer).Assembly.GetManifestResourceStream("Cobalt.payload"))
+                    {
+                        if (payload == null) _hasTools = false;
+                        else using (var zip = new System.IO.Compression.ZipArchive(payload)) _hasTools = zip.GetEntry(MediaTools.Names[0]) != null;
+                    }
+                return _hasTools.Value;
+            }
+        }
+        static bool? _hasTools;
+
         public static bool HasBundle { get { return typeof(Installer).Assembly.GetManifestResourceInfo("Cobalt.payload") != null; } }
 
-        internal static void Deploy(Stream payload, string target)
+        internal static void Deploy(Stream payload, string target) { Deploy(payload, target, new SetupProgress()); }
+
+        // Everything is unpacked and checked in a stage folder first. Files in use are only touched after that, and put back
+        // if one of them can't be replaced.
+        static void Deploy(Stream payload, string target, SetupProgress progress)
         {
             if (payload == null) throw new IOException("Open the complete Cobalt setup package.");
             string stage = Path.Combine(target, ".setup-" + Guid.NewGuid().ToString("N"));
-            string[] names = { "ffmpeg.exe", "ffprobe.exe", "FFmpeg-LICENSE.txt", "Cobalt.exe" };
+            var names = new System.Collections.Generic.List<string> { "Cobalt.exe" };
             var changed = new System.Collections.Generic.List<string>();
             Directory.CreateDirectory(stage);
             bool clean = true;
             try
             {
                 using (var zip = new System.IO.Compression.ZipArchive(payload))
+                {
+                    bool bundled = MediaTools.Names.Any(n => zip.GetEntry(n) != null);
+                    if (bundled) names.InsertRange(0, MediaTools.Names);
                     foreach (string name in names)
                     {
                         var entry = zip.GetEntry(name);
@@ -110,6 +133,17 @@ namespace Cobalt
                         using (var input = entry.Open())
                         using (var output = File.Create(Path.Combine(stage, name))) input.CopyTo(output);
                     }
+                    progress.Report("Checking FFmpeg…", 0);
+                    if (!bundled && !MediaTools.Ready(Path.Combine(target, "bin")))
+                    {
+                        MediaTools.Get(stage, MediaTools.Beside(AppEnv.Exe), progress);
+                        names.InsertRange(0, MediaTools.Names);
+                    }
+                }
+                progress.Stop.Token.ThrowIfCancellationRequested();
+                progress.Committed = true;
+                progress.Report("Installing Cobalt…", 0.98);
+                if (InstalledCopiesRunning(target).Length != 0) throw new IOException(StillOpen);
                 Directory.CreateDirectory(Path.Combine(target, "bin"));
                 foreach (string name in names)
                 {
@@ -138,15 +172,47 @@ namespace Cobalt
             finally { if (clean) U.TryDeleteDir(stage); }
         }
 
-        public static string Install(string target, bool noShortcuts, bool noRegistry)
+        internal const string StillOpen = "Cobalt is still open. Save what you need, exit Cobalt and try again. If it runs in the background, use its icon in the notification area.";
+
+        // Cobalt closes itself before it starts an update, so give it a moment.
+        static bool WaitForExit(string dir, int milliseconds)
         {
+            var clock = Stopwatch.StartNew();
+            while (InstalledCopiesRunning(dir).Length > 0)
+            {
+                if (clock.ElapsedMilliseconds > milliseconds) return false;
+                System.Threading.Thread.Sleep(100);
+            }
+            return true;
+        }
+
+        // The version in the install folder, or null when Cobalt isn't installed.
+        internal static Version InstalledVersion()
+        {
+            try
+            {
+                if (!IsInstalled()) return null;
+                Version v = new Version(FileVersionInfo.GetVersionInfo(Path.Combine(AppEnv.InstallDir, "Cobalt.exe")).FileVersion);
+                return new Version(v.Major, v.Minor, Math.Max(0, v.Build));
+            }
+            catch { return null; }
+        }
+
+        internal static bool HasShortcut(Environment.SpecialFolder folder, string exe)
+        {
+            return SameExe(ShortcutTarget(Path.Combine(Environment.GetFolderPath(folder), "Cobalt.lnk")), exe);
+        }
+
+        internal static string Install(string target, bool noShortcuts, bool noRegistry, SetupProgress progress = null)
+        {
+            progress = progress ?? new SetupProgress();
             if (!PreviewStorage.Plain(Path.Combine(target, "bin"))) throw new IOException("Choose a regular installation folder.");
             Directory.CreateDirectory(target);
             string dstExe = Path.Combine(target, "Cobalt.exe");
             if (File.Exists(dstExe) && (!IsProductImage(dstExe) || (File.GetAttributes(dstExe) & FileAttributes.ReparsePoint) != 0))
                 throw new IOException("Cannot replace a linked or unrecognized executable.");
-            if (InstalledCopiesRunning(target).Length != 0) throw new IOException("Exit Cobalt before updating it.");
-            using (var payload = typeof(Installer).Assembly.GetManifestResourceStream("Cobalt.payload")) Deploy(payload, target);
+            if (!WaitForExit(target, 8000)) throw new IOException(StillOpen);
+            using (var payload = typeof(Installer).Assembly.GetManifestResourceStream("Cobalt.payload")) Deploy(payload, target, progress);
             if (!noShortcuts) SetShortcut(Environment.SpecialFolder.Programs, dstExe, true);
             if (!noRegistry)
                 using (RegistryKey k = Registry.CurrentUser.CreateSubKey(UninstallKey))
@@ -163,6 +229,7 @@ namespace Cobalt
                     k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
                     k.SetValue("EstimatedSize", (int)Math.Min(int.MaxValue, size), RegistryValueKind.DWord);
                 }
+            progress.Report("Finished", 1);
             return dstExe;
         }
 
@@ -176,32 +243,22 @@ namespace Cobalt
             }).ToArray();
         }
 
-        public static string DataFolderList()
+        // Used by "Uninstall -Quiet": 0 when removed, 1 when something is in the way.
+        public static int Uninstall(bool removeData)
         {
-            return "  " + AppEnv.InstalledDataDir + "  (settings, presets, notes)\n  " + AppEnv.InstalledCacheDir + "  (preview cache)\n  " + AppEnv.InstalledLogs + "  (log files)";
+            try { Remove(removeData); RetireImage(); return 0; }
+            catch (IOException) { return 1; }
         }
 
-        // returns 0 when removed, 1 when cancelled or blocked. removeData also deletes settings, notes, previews and logs.
-        public static int Uninstall(bool quiet, bool removeData)
+        // Removes everything Setup made. The Cobalt.exe that is running this stays until RetireImage.
+        internal static void Remove(bool removeData)
         {
             string dir = AppEnv.InstallDir;
             string target = Path.Combine(dir, "Cobalt.exe");
-            if (!PreviewStorage.Plain(dir) || (File.Exists(target) && !IsProductImage(target))) return 1;
-            Func<string, System.Windows.Forms.MessageBoxIcon, System.Windows.Forms.DialogResult> say = (m, icon) => System.Windows.Forms.MessageBox.Show(m, "Uninstall Cobalt", icon == System.Windows.Forms.MessageBoxIcon.Question ? System.Windows.Forms.MessageBoxButtons.YesNo : System.Windows.Forms.MessageBoxButtons.OK, icon);
-            if (!quiet)
-            {
-                if (say("Remove Cobalt from this PC?\n\nThis deletes the program in " + dir + ", the Start menu and desktop shortcuts, and the right-click menu entry. Your videos and renders are not touched.",
-                        System.Windows.Forms.MessageBoxIcon.Question) != System.Windows.Forms.DialogResult.Yes) return 1;
-                removeData = say("Also delete your Cobalt settings, presets, frame notes, preview cache and log files?\n\n" + DataFolderList() + "\n\nChoose No to keep them for a later install.",
-                        System.Windows.Forms.MessageBoxIcon.Question) == System.Windows.Forms.DialogResult.Yes;
-            }
-            // the copy that asked for this may still be closing; anything else open from the folder has to be closed first
-            foreach (Process p in InstalledCopiesRunning(dir)) { try { p.WaitForExit(quiet ? 15000 : 3000); } catch { } }
-            if (InstalledCopiesRunning(dir).Length > 0)
-            {
-                if (!quiet) say("Cobalt is still open from " + dir + ".\n\nClose it, then uninstall again.", System.Windows.Forms.MessageBoxIcon.Warning);
-                return 1;
-            }
+            if (!PreviewStorage.Plain(dir) || (File.Exists(target) && !IsProductImage(target)))
+                throw new IOException("The files in " + dir + " don’t look like a Cobalt installation, so nothing was removed.");
+            // the copy that asked for this may still be closing
+            if (!WaitForExit(dir, 15000)) throw new IOException(StillOpen);
             foreach (string lnk in new[] { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "Cobalt.lnk"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Cobalt.lnk"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "Cobalt.lnk") })
                 if (SameExe(ShortcutTarget(lnk), target)) U.TryDelete(lnk);
             foreach (string k in MenuKeys)
@@ -240,13 +297,19 @@ namespace Cobalt
                     RemoveMatching(previews, @"^wave_[a-fA-F0-9]{12}\.png$");
                     RemoveMatching(Path.Combine(cache, "thumbs"), @"^[a-fA-F0-9]{14}(\.big)?\.jpg$");
                     U.TryDelete(Path.Combine(cache, "Cobalt.ico"));
+                    Release.TidyDownloads(new Version(int.MaxValue, 0, 0));
                 }
                 RemoveMatching(AppEnv.InstalledLogs, @"^Cobalt_(session_)?\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d(_.*)?\.log$");
                 foreach (string d in new[] { data, cache, Path.GetDirectoryName(AppEnv.InstalledLogs) })
                     if (PreviewStorage.Plain(d)) PreviewStorage.Empty(d);
             }
-            if (!quiet) say(removeData ? "Cobalt and its files have been removed." : "Cobalt has been removed. Your settings and notes were kept.", System.Windows.Forms.MessageBoxIcon.Information);
             RemoveMatching(Path.Combine(dir, "bin"), @"^(ffmpeg\.exe|ffprobe\.exe|FFmpeg-LICENSE\.txt)$");
+        }
+
+        internal static void RetireImage()
+        {
+            string dir = AppEnv.InstallDir;
+            string target = Path.Combine(dir, "Cobalt.exe");
             // The running image is locked. Retire only that image and remove an empty parent.
             // Use an absolute, fixed program path and pass no user paths as shell syntax.
             if (File.Exists(target) && SameExe(AppEnv.Exe, target))
@@ -265,7 +328,6 @@ namespace Cobalt
                 Process.Start(cleanup);
             }
             else if (File.Exists(target) && IsProductImage(target)) { U.TryDelete(target); PreviewStorage.Empty(dir); }
-            return 0;
         }
 
         static bool IsProductImage(string path)

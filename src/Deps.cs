@@ -20,7 +20,7 @@ namespace Cobalt
         {
             string encoder = Path.Combine(AppEnv.Bin, "ffmpeg.exe"), probe = Path.Combine(AppEnv.Bin, "ffprobe.exe");
             return File.Exists(encoder) && File.Exists(probe)
-                ? new FFInfo { FFmpeg = encoder, FFprobe = probe, Source = "Bundled with Cobalt" } : null;
+                ? new FFInfo { FFmpeg = encoder, FFprobe = probe, Source = "Installed with Cobalt" } : null;
         }
 
         public static string Version(string exe)

@@ -134,10 +134,10 @@ namespace Cobalt
                 new HelpItem("Copy next to video / clean up", "chkLogBeside,txtLogRetention", "Save a .log file next to every video, and delete old logs after a number of days (0 keeps them forever)."),
             }),
             new HelpSection("FFmpeg & system", "Settings › FFmpeg & system", new[] {
-                new HelpItem("Bundled tools", "btnOpenBin,btnRecheck", "FFmpeg and FFprobe come with Cobalt. Run setup again to repair them."),
+                new HelpItem("FFmpeg tools", "btnOpenBin,btnRecheck", "Setup installs FFmpeg and FFprobe with Cobalt. Run Setup again and choose Repair to replace them."),
                 new HelpItem("Windows startup", "chkStartup,chkBackground", "Start at sign-in or keep Cobalt running when you close its window. Use the notification area icon to reopen or quit."),
                 new HelpItem("Right-click menu & shortcuts", "chkContextMenu,btnDesktopShortcut,btnStartShortcut", "Scan a selected frame, a folder or the current folder from the Explorer background. Scanning does not start an encode. Windows 11 may list the command under Show more options."),
-                new HelpItem("Installation and shortcuts", "btnUninstall", "Setup installs Cobalt for your Windows account and includes FFmpeg and FFprobe. Start menu and Explorer commands are selected by default. Desktop, startup and background mode are optional. You can uninstall from Windows Installed apps."),
+                new HelpItem("Installation and shortcuts", "btnUninstall", "Setup installs Cobalt for your Windows account and downloads FFmpeg from its publisher. Updates keep the copy you have. Start menu and Explorer commands are selected by default. Desktop, startup and background mode are optional. You can uninstall from Windows Installed apps."),
                 new HelpItem("Frame memory", "txtPlayerMemory", "Limit the decoded preview frames kept for playback. Comparison splits this allowance equally. Each side keeps at least one frame. Thumbnails, original images and decoding use additional memory."),
                 new HelpItem("Player cache", "btnClearCache,btnOpenCache,btnCacheFolder,txtCacheGB,txtCacheFolder", "Choose a folder for new previews after restart. Leave it blank for the default. Old files stay in place. The size limit removes the oldest completed previews first, keeping open or building previews. Zero disables automatic cleanup."),
             }),

@@ -1,5 +1,15 @@
 # Cobalt changelog
 
+## Next version
+
+- Setup has an opening animation, a new layout and a progress bar, and shows what went wrong in its own window. It can update, repair or uninstall Cobalt.
+- Setup is about 1 MB. It downloads FFmpeg from its publisher and checks it, or uses a copy you place next to it.
+- Updating keeps your shortcut, Explorer and background choices.
+- About is new: update status, version, changelog, help, source code and troubleshooting in one place. Updates download with progress and install from there.
+- Fixed the update check. In 1.0.0 it could not connect to GitHub, so install this version by hand once.
+- Pages, menus, dialogs and the selected item in the navigation move smoothly. Animations stop when Windows animation effects are off.
+- Keyboard focus is visible, and Cobalt starts with a simpler screen.
+
 ## 1.0.0 · First public release
 
 - Drop a numbered frame or a whole render folder into Player. Cobalt adds the matches to Queue and opens the first sequence.
