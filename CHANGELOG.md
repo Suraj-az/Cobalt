@@ -1,9 +1,9 @@
 # Cobalt changelog
 
-## Next version
+## 1.1.0 · New Setup, About and updates
 
 - Setup has an opening animation, a new layout and a progress bar, and shows what went wrong in its own window. It can update, repair or uninstall Cobalt.
-- Setup is about 1 MB. It downloads FFmpeg from its publisher and checks it, or uses a copy you place next to it.
+- FFmpeg is included in Setup, so Cobalt works right after installing, also without internet. It is a new build, and the source of everything in it comes with the release.
 - Updating keeps your shortcut, Explorer and background choices.
 - About is new: update status, version, changelog, help, source code and troubleshooting in one place. Updates download with progress and install from there.
 - Fixed the update check. In 1.0.0 it could not connect to GitHub, so install this version by hand once.

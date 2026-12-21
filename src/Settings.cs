@@ -9,7 +9,7 @@ namespace Cobalt
     public static class AppEnv
     {
         public const string Name = "Cobalt";
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
         public const string Tagline = "Image Sequence Compiler";
 
         public static string Exe, Root, DataDir, Bin, Logs, Presets, Temp, SettingsFile, IconFile, Inbox;

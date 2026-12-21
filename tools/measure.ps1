@@ -12,11 +12,8 @@ $null = New-Item -ItemType Directory -Path "$work\app","$work\seq","$work\other"
 $exe = "$work\app\Cobalt.exe"
 & powershell -NoProfile -ExecutionPolicy Bypass -File "$repo\build.ps1" -Out $exe -TestHarness
 if ($LASTEXITCODE) { throw 'Build failed' }
-$main = Split-Path (git -C $repo rev-parse --path-format=absolute --git-common-dir) -Parent
 $bin = New-Item -ItemType Directory -Path "$work\extracted\bin" -Force
-foreach ($name in 'ffmpeg.exe','ffprobe.exe') {
-    Copy-Item -LiteralPath "$main\bin\$name" -Destination $bin.FullName
-}
+Copy-Item "$repo\build\deps\*" -Destination $bin.FullName -Include *.exe, *.dll
 $ff = Join-Path $bin.FullName "ffmpeg.exe"
 @($env:PROCESSOR_IDENTIFIER, (Get-CimInstance Win32_Processor).Name, [Environment]::OSVersion.VersionString, (& $ff -version)[0], $env:TEST_PROFILE) | Set-Content "$work\hardware.txt"
 function Start-MeasurementProcess($program,$arguments) {

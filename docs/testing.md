@@ -6,7 +6,7 @@ For the optional isolated suite, start from the checkout root after running `too
 powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File tools\test.ps1
 ~~~
 
-Run in an interactive Windows session. Place the three pinned FFmpeg inputs in the main checkout’s bin folder. The tests extract and check the packaged copies. No download or installer is needed by the suite. A failure to create an inactive desktop stops the run. Never retry by launching tests on the active desktop while someone is working.
+Run in an interactive Windows session. The tests extract and check the packaged FFmpeg files. The suite downloads and installs nothing. A failure to create an inactive desktop stops the run. Never retry by launching tests on the active desktop while someone is working.
 
 ## Choose the right test
 

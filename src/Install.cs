@@ -90,22 +90,6 @@ namespace Cobalt
             finally { U.TryDelete(temp); }
         }
 
-        // An installer made with "build.ps1 -Bundle" carries FFmpeg itself.
-        internal static bool HasTools
-        {
-            get
-            {
-                if (_hasTools == null)
-                    using (var payload = typeof(Installer).Assembly.GetManifestResourceStream("Cobalt.payload"))
-                    {
-                        if (payload == null) _hasTools = false;
-                        else using (var zip = new System.IO.Compression.ZipArchive(payload)) _hasTools = zip.GetEntry(MediaTools.Names[0]) != null;
-                    }
-                return _hasTools.Value;
-            }
-        }
-        static bool? _hasTools;
-
         public static bool HasBundle { get { return typeof(Installer).Assembly.GetManifestResourceInfo("Cobalt.payload") != null; } }
 
         internal static void Deploy(Stream payload, string target) { Deploy(payload, target, new SetupProgress()); }
@@ -116,7 +100,7 @@ namespace Cobalt
         {
             if (payload == null) throw new IOException("Open the complete Cobalt setup package.");
             string stage = Path.Combine(target, ".setup-" + Guid.NewGuid().ToString("N"));
-            var names = new System.Collections.Generic.List<string> { "Cobalt.exe" };
+            var names = MediaTools.Names.Concat(new[] { "Cobalt.exe" }).ToArray();
             var changed = new System.Collections.Generic.List<string>();
             Directory.CreateDirectory(stage);
             bool clean = true;
@@ -124,20 +108,22 @@ namespace Cobalt
             {
                 using (var zip = new System.IO.Compression.ZipArchive(payload))
                 {
-                    bool bundled = MediaTools.Names.Any(n => zip.GetEntry(n) != null);
-                    if (bundled) names.InsertRange(0, MediaTools.Names);
+                    long total = zip.Entries.Sum(e => e.Length), done = 0;
+                    var drive = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(target)));
+                    if (drive.AvailableFreeSpace < total + (64L << 20)) throw new IOException("Setup needs " + ((total >> 20) + 64) + " MB of free space on " + drive.Name);
+                    var buffer = new byte[1 << 20];
                     foreach (string name in names)
                     {
                         var entry = zip.GetEntry(name);
                         if (entry == null || entry.Length == 0) throw new InvalidDataException("Missing " + name);
                         using (var input = entry.Open())
-                        using (var output = File.Create(Path.Combine(stage, name))) input.CopyTo(output);
-                    }
-                    progress.Report("Checking FFmpeg…", 0);
-                    if (!bundled && !MediaTools.Ready(Path.Combine(target, "bin")))
-                    {
-                        MediaTools.Get(stage, MediaTools.Beside(AppEnv.Exe), progress);
-                        names.InsertRange(0, MediaTools.Names);
+                        using (var output = File.Create(Path.Combine(stage, name)))
+                            for (int n; (n = input.Read(buffer, 0, buffer.Length)) > 0; )
+                            {
+                                output.Write(buffer, 0, n);
+                                progress.Stop.Token.ThrowIfCancellationRequested();
+                                progress.Report("Unpacking Cobalt and FFmpeg…", 0.95 * (done += n) / total);
+                            }
                     }
                 }
                 progress.Stop.Token.ThrowIfCancellationRequested();
@@ -303,7 +289,7 @@ namespace Cobalt
                 foreach (string d in new[] { data, cache, Path.GetDirectoryName(AppEnv.InstalledLogs) })
                     if (PreviewStorage.Plain(d)) PreviewStorage.Empty(d);
             }
-            RemoveMatching(Path.Combine(dir, "bin"), @"^(ffmpeg\.exe|ffprobe\.exe|FFmpeg-LICENSE\.txt)$");
+            RemoveMatching(Path.Combine(dir, "bin"), MediaTools.Pattern);
         }
 
         internal static void RetireImage()

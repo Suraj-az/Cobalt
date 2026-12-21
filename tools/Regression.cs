@@ -79,7 +79,7 @@ namespace Cobalt
             {
                 var data = new MemoryStream();
                 using (var zip = new System.IO.Compression.ZipArchive(data, System.IO.Compression.ZipArchiveMode.Create, true))
-                    foreach (string name in new[] { "ffmpeg.exe", "ffprobe.exe", "FFmpeg-LICENSE.txt", "Cobalt.exe" })
+                    foreach (string name in MediaTools.Names.Concat(new[] { "Cobalt.exe" }))
                     {
                         if (!full && name == "Cobalt.exe") continue;
                         using (var stream = zip.CreateEntry(name).Open()) stream.WriteByte(1);
@@ -98,6 +98,7 @@ namespace Cobalt
             Installer.Deploy(payload(true), target);
             Web.Explain(new IOException());
             Check("downloads use TLS 1.2", System.Net.ServicePointManager.SecurityProtocol == System.Net.SecurityProtocolType.Tls12);
+            Check("every media file is removable", MediaTools.Names.All(n => System.Text.RegularExpressions.Regex.IsMatch(n, MediaTools.Pattern)) && Directory.GetFiles(bin).Length == MediaTools.Names.Length);
             Check("successful repair", File.ReadAllBytes(probe).Single() == 1 && File.ReadAllBytes(ff).Single() == 1);
         }
 

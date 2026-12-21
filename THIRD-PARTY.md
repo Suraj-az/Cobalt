@@ -2,13 +2,14 @@
 
 ## FFmpeg and FFprobe
 
-Cobalt launches these programs as separate processes. The Cobalt installer does not contain them. During installation, Setup downloads the unmodified Windows x64 archive of [Gyan's FFmpeg 9.1 essentials build](https://github.com/GyanD/codexffmpeg/releases/tag/9.1) from its publisher, checks its SHA-256 digest and installs `ffmpeg.exe`, `ffprobe.exe` and the license. Copyright © the FFmpeg developers and respective contributors. The GPLv3 license text is saved as `bin/FFmpeg-LICENSE.txt` in the installation directory.
+Cobalt launches these programs as separate processes. The installer contains unmodified files from [BtbN's FFmpeg 9.1 build of 30 November 2026](https://github.com/BtbN/FFmpeg-Builds/releases/tag/autobuild-2026-11-30-12-45), `ffmpeg-n9.1-7-gb19b76de55-win64-gpl-shared-9.1.zip`: `ffmpeg.exe`, `ffprobe.exe` and the seven FFmpeg libraries they use. Copyright © the FFmpeg developers and respective contributors. This build is under the GNU General Public License version 3 or later. The license text is saved as `bin/FFmpeg-LICENSE.txt` in the installation directory.
 
-- [FFmpeg project](https://ffmpeg.org/) · [FFmpeg 9.1 source](https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz) · [Build project](https://github.com/GyanD/codexffmpeg)
-- Download the source from the FFmpeg 9.1 link above. The SHA-256 digest of `ffmpeg-9.1.tar.xz` is `1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433`.
-- See `src/MediaTools.cs` for the archive URL, its SHA-256 pin and the hash of each installed file. Run the installed `ffmpeg -buildconf` for the exact configuration.
-- The [Windows archive](https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip) includes `README.txt` with the build configuration and external library versions. It identifies [FFmpeg commit 74e4393595](https://github.com/FFmpeg/FFmpeg/commit/74e4393595cf2b5857f0da925c4e0dd74ea306e5). The FFmpeg source archive does not include the separate implementations of libraries such as x264 and x265.
-- `build.ps1 -Bundle` makes an installer that contains these files. Anyone who passes that installer on distributes the binaries and takes on the GPL's source requirements for FFmpeg and every library built into it.
+**Source:** [Cobalt-FFmpeg-Sources.zip](https://github.com/Suraj-az/Cobalt/releases/download/v1.1.0/Cobalt-FFmpeg-Sources.zip) has the source of FFmpeg and of every library built into it, such as x264 and x265, at the versions used, with the build scripts and patches. Its `README.txt` lists each one with its address and commit. Each library's license is in its archive.
+
+- [FFmpeg project](https://ffmpeg.org/) · [Build project](https://github.com/BtbN/FFmpeg-Builds)
+- `build.ps1` pins the hash of each file. Run the installed `ffmpeg -buildconf` for the configuration.
+- `tools/collect-sources.py` made the source archive and can make it again.
+- Anyone who passes the installer on also takes on the GPL's source requirements.
 
 ## Artwork
 

@@ -1,9 +1,9 @@
 ﻿# Builds Cobalt.exe from the C# sources in .\src with the C# compiler that ships with Windows (.NET Framework 4.8).
-# Usage:  powershell -ExecutionPolicy Bypass -File build.ps1 [-Out path] [-Debug] [-Bundle] [-UpdateApp]
-# Builds the installer to build\Cobalt.exe. It downloads FFmpeg from its publisher during setup (src\MediaTools.cs).
-# -Bundle packs FFmpeg into the installer instead. Keep that one private: see THIRD-PARTY.md before you share it.
+# Usage:  powershell -ExecutionPolicy Bypass -File build.ps1 [-Out path] [-Debug] [-UpdateApp]
+# Builds the installer to build\Cobalt.exe, with FFmpeg inside. Run tools\fetch-deps.ps1 once before.
+# If you pass an installer on, offer the source of its FFmpeg build too: see THIRD-PARTY.md.
 # -UpdateApp then also replaces the Cobalt.exe in this folder, if you maintain a local setup copy.
-param([string]$Out = (Join-Path $PSScriptRoot 'build\Cobalt.exe'), [switch]$Debug, [switch]$UpdateApp, [switch]$Bundle, [switch]$TestHarness)
+param([string]$Out = (Join-Path $PSScriptRoot 'build\Cobalt.exe'), [switch]$Debug, [switch]$UpdateApp, [switch]$TestHarness)
 $ErrorActionPreference = 'Stop'
 if ($TestHarness -and ($UpdateApp -or !$env:TEST_RUN_DIR -or [IO.Path]::GetFullPath($Out) -ne (Join-Path $env:TEST_RUN_DIR 'app\Cobalt.exe'))) { throw 'Test builds require the test runner output directory.' }
 if ($UpdateApp -and (Test-Path (Join-Path $PSScriptRoot '.git') -PathType Leaf)) { throw 'This is a ticket worktree. Run -UpdateApp in the main Cobalt folder, after the change is on dev.' }
@@ -34,22 +34,26 @@ if ($LASTEXITCODE -ne 0 -or $errs.Count) { Remove-Item $tmp -ErrorAction Silentl
 if (!$TestHarness) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zip = "$tmp.$([Guid]::NewGuid()).zip"
-    $pins = @{}
-    if ($Bundle) {
-        $pins = @{
-            'ffmpeg.exe' = 'ED8F66CB877087A96F5BBB40A2944F0E764F2AD8870D5CB647360D912E62BC07'
-            'ffprobe.exe' = 'DF0199F606FAA88E9AD192732A7C3987ACFB647663534C297772E17730611A08'
-            'FFmpeg-LICENSE.txt' = '8CEB4B9EE5ADEDDE47B31E975C1D90C73AD27B6B165A1DCD80C7C545EB65B903'
-        }
-        $bin = Join-Path $PSScriptRoot 'build\deps'
-        if (!(Test-Path (Join-Path $bin 'ffmpeg.exe'))) { throw 'Run tools\fetch-deps.ps1 before building setup with -Bundle.' }
+    $pins = [ordered]@{
+        'ffmpeg.exe'         = 'EB04CCD17722E93B97C55F0EF3ABA3BC2C099E6763F235B784F3FC7AEC4D74C5'
+        'ffprobe.exe'        = '04897DFF7F28848751CD4A4064D1ED2C1B55ECD377C42770DA78D72ABC2092A8'
+        'avcodec-63.dll'     = '4F26D2DC3F23BBC0C8D2B569D3E86E0F44A476E6582B483B679AB31B6A8D4CBD'
+        'avdevice-63.dll'    = '76D2B43E8062A00D7E4301A61E0C4348BCF5290D6BEA93895E7871D1FA8EC6EB'
+        'avfilter-12.dll'    = 'C21B5FA6F8831C5F5BE86BE22FDB42E23BE9D1923C7F6EB37F744D65403E0B38'
+        'avformat-63.dll'    = 'FC4A98DE8AC3A201ACF0E6E49D8685123F7813270FF3AA8FDCD61846D2AEBDEB'
+        'avutil-61.dll'      = 'C338E2D030D19B166EB7B12B1813FE0560F955148FC6D0FBA1152E438BFA700A'
+        'swresample-7.dll'   = '875DA76366F7B13CDD60431837620300D9A3544EE29668AF028B04EFBA284690'
+        'swscale-10.dll'     = '98A3E4EE2E651D235AD47BC61579412396955AFD0704BC8B3433890CCE77CA26'
+        'FFmpeg-LICENSE.txt' = '8CEB4B9EE5ADEDDE47B31E975C1D90C73AD27B6B165A1DCD80C7C545EB65B903'
     }
+    $bin = Join-Path $PSScriptRoot 'build\deps'
+    foreach ($name in $pins.Keys) { if (!(Test-Path -LiteralPath (Join-Path $bin $name))) { throw "$name is missing. Run tools\fetch-deps.ps1 first." } }
     $archive = [IO.Compression.ZipFile]::Open($zip, 'Create')
     try {
         foreach ($name in $pins.Keys) {
             $file = Join-Path $bin $name
             if ((Get-FileHash -LiteralPath $file).Hash -ne $pins[$name]) { throw "Unexpected dependency: $name" }
-            $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,$file,$name,'Fastest')
+            $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,$file,$name,'Optimal')
         }
         $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,$tmp,'Cobalt.exe')
     } finally { $archive.Dispose() }

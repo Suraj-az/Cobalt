@@ -64,7 +64,6 @@ namespace Cobalt
         readonly Version _ours = new Version(AppEnv.Version);
         SetupProgress _progress;
         bool _busy, _applied, _transfer, _canRetry, _launch, _notes;
-        bool? _toolsReady;
         double _shown;
         string _exe = Path.Combine(AppEnv.InstallDir, "Cobalt.exe"), _error = "", _errorTitle;
         Action _skip;
@@ -116,7 +115,6 @@ namespace Cobalt
             if (_shot) w.ContentRendered += (s, e) => TakeShots();
             else
             {
-                CheckTools();
                 bool atOnce = _ui.Args.Update && (_first == Page.Update || _first == Page.Maintain);
                 w.Loaded += (s, e) =>
                 {
@@ -218,18 +216,11 @@ namespace Cobalt
 
         void KeepHint() { Text("wKeepHint").Text = Check("wKeep").IsChecked == true ? "Used again if you install Cobalt later" : "Also deletes preview copies and log files"; }
 
-        void CheckTools()
-        {
-            Task.Run(() => MediaTools.Ready(Bin)).ContinueWith(t => { _toolsReady = t.Result; ShowTools(); }, TaskScheduler.FromCurrentSynchronizationContext());
-        }
-
         void ShowTools()
         {
-            bool bundled = Installer.HasTools, beside = MediaTools.Beside(AppEnv.Exe) != null, ready = _toolsReady == true;
-            long mb = (MediaTools.Size + (1 << 19)) >> 20;
-            Text("wToolsIcon").Text = bundled || ready || beside ? "\uE73E" : "\uE896";
-            Text("wToolsTitle").Text = bundled ? "FFmpeg is included" : ready ? "FFmpeg is already installed" : beside ? "FFmpeg is next to this Setup" : "Setup downloads FFmpeg";
-            Text("wTools").Text = bundled || beside ? "Nothing to download" : ready ? "Nothing to download" : mb + " MB from its publisher on GitHub, checked before it is used";
+            Text("wToolsIcon").Text = "\uE73E";
+            Text("wToolsTitle").Text = "FFmpeg is included";
+            Text("wTools").Text = "Nothing else to download";
             Text("wMeta").Text = _page == Page.Remove || _page == Page.Removed || _ui.Args.Uninstall ? "" : "Setup " + _ours.ToString(3);
         }
 
@@ -322,7 +313,6 @@ namespace Cobalt
             w.TaskbarItemInfo.ProgressState = next == Page.Error ? TaskbarItemProgressState.Error : TaskbarItemProgressState.None;
             if (next == Page.Done) { ReadChoices(); _applied = false; }
             Go(next);
-            CheckTools();
             if (next == Page.Done && work != Work.Repair) Confetti.Show(w);
         }
 
@@ -453,7 +443,6 @@ namespace Cobalt
             string[] p = name.Split(':');
             _installed = p[0] == "install" || p[0] == "opening" || p[0] == "progress" ? null : p[0] == "update" || p[0] == "updated" ? new Version(0, 9, 4) : p[0] == "newer" ? new Version(9, 0, 0) : _ours;
             _work = p[0] == "updated" ? Work.Update : p[0] == "uninstalling" ? Work.Uninstall : Work.Install;
-            _toolsReady = p[0] == "repair";
             switch (p[0])
             {
                 case "install": Go(Page.Install); break;
@@ -469,12 +458,12 @@ namespace Cobalt
                     Go(Page.Done);
                     break;
                 case "error":
-                    _error = "Setup couldn’t download FFmpeg. Check your internet connection.\n\nWithout internet on this PC, save " + MediaTools.Archive + " from " + MediaTools.Page + " next to this Setup and try again.";
+                    _error = Installer.StillOpen;
                     _canRetry = true; Go(Page.Error);
                     break;
                 case "progress":
                     _progress = new SetupProgress();
-                    _progress.Report("Downloading FFmpeg… 48 of 114 MB", 0.42);
+                    _progress.Report("Unpacking Cobalt and FFmpeg…", 0.42);
                     Go(Page.Progress); ShowProgress(1);
                     break;
                 case "opening":

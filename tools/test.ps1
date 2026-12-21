@@ -30,15 +30,11 @@ function Write-Check([string]$Name, [bool]$Ok, [string]$Detail, [long]$Duration 
 function Find-Tool([string]$Name) {
     $p = Join-Path $repo "build\deps\$Name"
     if (Test-Path -LiteralPath $p) { return $p }
-    # A linked checkout can also use the local bin folder from the main checkout.
-    $main = Split-Path (git -C $repo rev-parse --path-format=absolute --git-common-dir) -Parent
-    $p = Join-Path $main "bin\$Name"
-    if (Test-Path $p) { return $p }
     throw "$Name was not found. Run tools\fetch-deps.ps1 first."
 }
 
 # Compile the ordinary application too. Only run the instrumented copy.
-& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'build.ps1') -Out "$work\release-check\Cobalt.exe" -Bundle
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'build.ps1') -Out "$work\release-check\Cobalt.exe"
 Write-Check 'standard build' ($LASTEXITCODE -eq 0) -Duration $stage.ElapsedMilliseconds
 if ($script:failed) { exit 1 }
 $stage.Restart()
@@ -80,7 +76,7 @@ $folder = "$work\extracted"
 $method = $shipping.GetType('Cobalt.Installer').GetMethod('Deploy', [Reflection.BindingFlags]'NonPublic,Static')
 try { $method.Invoke($null,@($stream,$folder)) } finally { $stream.Dispose() }
 Write-Check 'setup has separate app and license' ((Test-Path "$folder\bin\FFmpeg-LICENSE.txt") -and (Test-Path "$folder\Cobalt.exe"))
-foreach ($name in 'ffmpeg.exe','ffprobe.exe') {
+foreach ($name in $shipping.GetType('Cobalt.MediaTools').GetField('Names', [Reflection.BindingFlags]'NonPublic,Static').GetValue($null)) {
     Write-Check "bundled $([IO.Path]::GetFileNameWithoutExtension($name))" ((Get-FileHash "$folder\bin\$name").Hash -eq (Get-FileHash (Find-Tool $name)).Hash)
 }
 

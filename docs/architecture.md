@@ -24,7 +24,7 @@ Cobalt is a C# WPF app for .NET Framework 4.8. It finds image sequences, builds 
 ## Settings and folders
 
 - Settings are a `Hash` (case-insensitive dictionary) saved by Cobalt's own JSON code, through a temporary file. Keep existing settings readable when adding new defaults.
-- Setup contains a zip resource with the installed application. `MediaTools.cs` keeps matching FFmpeg files, uses the pinned archive next to Setup, or downloads it from its publisher. `build.ps1 -Bundle` puts the files in the resource instead. Each file is staged by exact name. The installer rolls back replaced files on a deployment failure.
+- Setup contains a zip resource with the installed application. `MediaTools.cs` lists the FFmpeg files in it. `build.ps1` checks each against a pinned hash. Each file is staged by exact name. The installer rolls back replaced files on a deployment failure.
 - Only the application under %LOCALAPPDATA%\Programs\Cobalt runs the normal UI or CLI. The test harness uses temporary storage. Production reads only the installed bin directory for video tools.
 - Installed copies share the handoff folder %TEMP%\Cobalt\installed-inbox. Setup has no queue mutex.
 - Uninstall may delete only files that Cobalt made and shortcuts that point into the install folder.
@@ -39,8 +39,9 @@ FFmpeg 9 dropped the EXR `apply_trc` option, so linear to sRGB goes through `zsc
 
 | Command | What it does |
 |---|---|
-| `build.ps1` | writes `build\Cobalt.exe`, without FFmpeg |
-| `build.ps1 -Bundle` | packs FFmpeg into the installer, for private use |
+| `tools\fetch-deps.ps1` | downloads the pinned FFmpeg build to `build\deps` |
+| `build.ps1` | writes `build\Cobalt.exe`, the installer with FFmpeg inside |
+| `tools\collect-sources.py` | collects the source of that FFmpeg build and its libraries for a release |
 | `build.ps1 -UpdateApp` | also replaces a local setup copy in the checkout root and keeps a backup |
 | `tools\test.ps1` | runs on an inactive Windows desktop, builds to a unique `build\test\Test-*` folder, encodes a small sequence, and draws the main pages to PNG |
 

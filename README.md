@@ -23,7 +23,7 @@ Drop a single numbered frame into **Player** to see the whole shot. Drop a folde
 ## Install
 
 1. Download **CobaltSetup** from the [latest release](https://github.com/Suraj-az/Cobalt/releases/latest) and run it on 64-bit Windows 10 or 11 with .NET Framework 4.8.
-2. Press **Install**. Setup downloads FFmpeg (114 MB) from [its publisher](https://github.com/GyanD/codexffmpeg/releases/tag/9.1) and checks it before use. Then choose the shortcuts you want. Start menu and Explorer scans are selected by default. Desktop, launch at sign-in and background mode are optional.
+2. Press **Install**. FFmpeg is included, so there is nothing else to download. Then choose the shortcuts you want. Start menu and Explorer scans are selected by default. Desktop, launch at sign-in and background mode are optional.
 3. Open Cobalt, add a folder, set the render frame rate, and choose **Fast MP4**. Check the save location and press **Start queue**.
 
 Setup installs for your Windows account. The installer has no Authenticode publisher signature, so Windows may display a warning. Compare the SHA-256 hash with the release notes before running a download. If a security tool flags a file, leave it blocked and [report it privately](SECURITY.md).
@@ -33,13 +33,11 @@ Setup installs for your Windows account. The installer has no Authenticode publi
 Run this in your download folder, substituting your release number.
 
 ```powershell
-Get-FileHash .\CobaltSetup-1.0.0.exe -Algorithm SHA256
+Get-FileHash .\CobaltSetup-1.1.0.exe -Algorithm SHA256
 ```
 </details>
 
-**No internet on that PC?** Save [ffmpeg-9.1-essentials_build.zip](https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip) next to Setup, under that name. Setup uses it and downloads nothing.
-
-**Updates** are in Settings → About. Cobalt asks GitHub for the latest version once a day unless you turn this off. **Update now** downloads and verifies the installer, and **Install now** closes Cobalt and opens it. FFmpeg is only downloaded again when Cobalt needs a different build. Your renders stay on your computer.
+**Updates** are in Settings → About. Cobalt asks GitHub for the latest version once a day unless you turn this off. **Update now** downloads and verifies the installer, and **Install now** closes Cobalt and opens it. Your renders stay on your computer.
 
 ## Review a shot
 
@@ -87,10 +85,11 @@ Press **F1** to search the built-in Guide. Customize shortcuts, themes, interfac
 On Windows x64, use Windows PowerShell with .NET Framework 4.8.
 
 ```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\fetch-deps.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-This builds `build\Cobalt.exe`, the installer. `tools\fetch-deps.ps1` downloads the pinned FFmpeg archive for the tests and for `build.ps1 -Bundle`. Cobalt uses C# and WPF with the Windows .NET Framework compiler.
+This builds `build\Cobalt.exe`, the installer. `tools\fetch-deps.ps1` downloads the pinned FFmpeg build that goes into it. Cobalt uses C# and WPF with the Windows .NET Framework compiler.
 
 [Contributing](CONTRIBUTING.md) · [Architecture](docs/architecture.md) · [Testing](docs/testing.md) · [Release process](docs/releases.md)
 
