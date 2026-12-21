@@ -13,8 +13,11 @@ SCRIPTS = ("https://github.com/BtbN/FFmpeg-Builds.git", "c749f2e6531ef8ff4b83c5b
 FFMPEG = ("https://github.com/FFmpeg/FFmpeg.git", "b19b76de55")          # release/9.1, from the archive name
 # Not part of a win64 gpl-shared 9.1 build: Linux only, non-free, or switched off by the scripts.
 SKIP = {"10-xorg-macros", "45-pulseaudio", "50-fdk-aac", "50-whisper", "50-zvbi", "30-libpciaccess", "40-libdrm"}
-SUBMODULES = {"25-openssl": "", "50-libplacebo": "", "50-zimg": "", "40-mbedtls": "", "10-glib": "",
+# openssl's submodules are test suites only, so they are left out.
+SUBMODULES = {"50-libplacebo": "", "50-zimg": "", "40-mbedtls": "", "10-glib": "",
               "40-nghttp3": "lib/sfparse", "50-libjxl": "third_party/highway"}
+
+DROP = "amf/Thirdparty/"                                                      # the build deletes it before it starts
 
 work, out = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 os.makedirs(work + "/git", exist_ok=True); os.makedirs(work + "/tar", exist_ok=True)
@@ -63,7 +66,9 @@ def add_repo(tar, notes, url, ref, prefix, subs=None):
     git("archive", "--format=tar", f"--prefix={prefix}/", "-o", whole, sha, cwd=d)
     with tarfile.open(whole) as src:
         for m in src:
-            tar.addfile(m, src.extractfile(m) if m.isreg() else None); src.members = []
+            src.members = []
+            if m.name.startswith(DROP): continue
+            tar.addfile(m, src.extractfile(m) if m.isreg() else None)
     os.remove(whole)
     if subs is not None:
         links = {l.split("\t")[1]: l.split()[2] for l in git("ls-tree", "-r", sha, cwd=d).decode().splitlines() if l.startswith("160000")}
@@ -91,17 +96,19 @@ def add_crates(tar, notes, d, sha, prefix):
         notes.append(f"{prefix}/crates/{n}-{v}.crate  crates.io  sha256:{p['checksum']}")
 
 def add_svn(tar, notes, root, path, rev, prefix, auth=None):
-    count = 0
-    def walk(rel):
-        nonlocal count
-        page = fetch(f"{root}/!svn/bc/{rev}/{path}/{urllib.parse.quote(rel)}", auth=auth).decode("utf8", "replace")
-        for link in re.findall(r'<li><a href="([^"]+)"', page):
-            name = urllib.parse.unquote(html.unescape(link))
-            if name.startswith((".", "/", "http")) and not re.fullmatch(r"\.[\w.-]+/?", name) or name == "../": continue
-            if name.endswith("/"): walk(rel + name)
-            else:
-                add_file(tar, f"{prefix}/{rel}{name}", fetch(f"{root}/!svn/bc/{rev}/{path}/{urllib.parse.quote(rel + name)}", auth=auth)); count += 1
-    walk("")
+    base = f"{root}/!svn/bc/{rev}/{path}/"
+    def get(rel): return rel, fetch(base + urllib.parse.quote(rel), auth=auth)
+    files, folders = [], [""]
+    with cf.ThreadPoolExecutor(8) as pool:                                  # the servers answer slowly
+        while folders:
+            pages, folders = list(pool.map(get, folders)), []
+            for rel, page in pages:
+                for link in re.findall(r'<li><a href="([^"]+)"', page.decode("utf8", "replace")):
+                    name = urllib.parse.unquote(html.unescape(link))
+                    if name == "../" or name.startswith(("/", "http")): continue
+                    (folders if name.endswith("/") else files).append(rel + name)
+        for rel, data in pool.map(get, sorted(files)): add_file(tar, f"{prefix}/{rel}", data)
+    count = len(files)
     if count < 50: raise RuntimeError(f"{root}: only {count} files")
     notes.append(f"{prefix}  {root}/{path}  r{rev}  ({count} files)")
 
@@ -147,7 +154,7 @@ for path in git("ls-tree", "-r", "--name-only", sha, "scripts.d", cwd=d).decode(
     if path.endswith("50-freetype.sh"): continue                             # the same commit as 25-freetype
     jobs[name] = text
 notes, failed = {}, []
-with cf.ThreadPoolExecutor(2) as pool:
+with cf.ThreadPoolExecutor(4) as pool:
     runs = {pool.submit(collect, n, t): n for n, t in jobs.items()}
     for f in cf.as_completed(runs):
         try: n, notes[n] = f.result(); print("ok ", n, os.path.getsize(f"{work}/tar/{n}.tar.xz") >> 10, "KB", flush=True)
