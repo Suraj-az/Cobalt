@@ -5,8 +5,8 @@
 The build scripts pin each library to a commit. This reads those pins as text, fetches the same commits and packs one
 archive per library. It never runs anything it downloads. Needs git. Finished archives are kept, so a run can be resumed.
 """
-import concurrent.futures as cf, configparser, hashlib, html, io, lzma, os, re, subprocess, sys, tarfile, tomllib
-import urllib.parse, urllib.request, zipfile
+import base64, concurrent.futures as cf, configparser, hashlib, io, lzma, os, re, subprocess, sys, tarfile, tomllib
+import urllib.parse, urllib.request, xml.etree.ElementTree as ET, zipfile
 
 BUILD = "autobuild-2026-11-30-12-45"
 SCRIPTS = ("https://github.com/BtbN/FFmpeg-Builds.git", "c749f2e6531ef8ff4b83c5babe7af739d5243aa6")
@@ -95,20 +95,48 @@ def add_crates(tar, notes, d, sha, prefix):
         add_file(tar, f"{prefix}/crates/{n}-{v}.crate", fetch(f"https://static.crates.io/crates/{n}/{n}-{v}.crate", p["checksum"]))
         notes.append(f"{prefix}/crates/{n}-{v}.crate  crates.io  sha256:{p['checksum']}")
 
+def undelta(d):
+    """The text of a new file from Subversion's svndiff format, version 0."""
+    if d[:4] != b"SVN\0": raise RuntimeError("Unknown svndiff version")
+    i, out = 4, bytearray()
+    def num(b, i):
+        n = 0
+        while True:
+            n = n << 7 | b[i] & 127; i += 1
+            if not b[i - 1] & 128: return n, i
+    while i < len(d):
+        head = []
+        for _ in range(5): n, i = num(d, i); head.append(n)
+        ops, new = d[i:i + head[3]], d[i + head[3]:i + head[3] + head[4]]; i += head[3] + head[4]
+        k = pos = 0; view = bytearray()
+        while k < len(ops):
+            kind, size = ops[k] >> 6, ops[k] & 63; k += 1
+            if not size: size, k = num(ops, k)
+            if kind == 2: view += new[pos:pos + size]; pos += size
+            elif kind == 1:
+                at, k = num(ops, k)
+                for j in range(size): view.append(view[at + j])
+            else: raise RuntimeError("A new file can't copy from an old one")
+        out += view
+    return bytes(out)
+
 def add_svn(tar, notes, root, path, rev, prefix, auth=None):
-    base = f"{root}/!svn/bc/{rev}/{path}/"
-    def get(rel): return rel, fetch(base + urllib.parse.quote(rel), auth=auth)
-    files, folders = [], [""]
-    with cf.ThreadPoolExecutor(8) as pool:                                  # the servers answer slowly
-        while folders:
-            pages, folders = list(pool.map(get, folders)), []
-            for rel, page in pages:
-                for link in re.findall(r'<li><a href="([^"]+)"', page.decode("utf8", "replace")):
-                    name = urllib.parse.unquote(html.unescape(link))
-                    if name == "../" or name.startswith(("/", "http")): continue
-                    (folders if name.endswith("/") else files).append(rel + name)
-        for rel, data in pool.map(get, sorted(files)): add_file(tar, f"{prefix}/{rel}", data)
-    count = len(files)
+    """The whole folder in one request, as an svn client asks for it. Every file is checked against its MD5."""
+    ask = (f'<S:update-report xmlns:S="svn:" send-all="true"><S:src-path>{root}/{path}</S:src-path><S:target-revision>{rev}</S:target-revision>'
+           f'<S:depth>infinity</S:depth><S:entry rev="{rev}" start-empty="true"></S:entry></S:update-report>')
+    req = urllib.request.Request(root + "/!svn/vcc/default", ask.encode(), {"Content-Type": "text/xml", "User-Agent": "collect-sources"}, method="REPORT")
+    if auth: req.add_header("Authorization", auth)
+    with urllib.request.urlopen(req, timeout=300) as r: tree = ET.fromstring(r.read())
+    S, V = "{svn:}", "{http://subversion.tigris.org/xmlns/dav/}"; count = 0
+    def walk(node, at):
+        nonlocal count
+        for x in node:
+            if x.tag == S + "add-directory": walk(x, f"{at}/{x.get('name')}")
+            elif x.tag == S + "add-file":
+                delta = x.find(S + "txdelta"); data = undelta(base64.b64decode(delta.text)) if delta is not None and delta.text else b""
+                if hashlib.md5(data).hexdigest() != x.find(f"{S}prop/{V}md5-checksum").text: raise RuntimeError(f"{at}/{x.get('name')}: wrong checksum")
+                add_file(tar, f"{at}/{x.get('name')}", data); count += 1
+    walk(tree.find(S + "open-directory"), prefix)
     if count < 50: raise RuntimeError(f"{root}: only {count} files")
     notes.append(f"{prefix}  {root}/{path}  r{rev}  ({count} files)")
 
@@ -175,7 +203,8 @@ To build it again, use 00-build-scripts on Linux with Docker:
     ./makeimage.sh win64 gpl-shared 9.1
     ./build.sh win64 gpl-shared 9.1
 The scripts fetch these same versions themselves. patches/ and scripts.d/ show what is changed and how each is configured.
-The compiler's own runtime (GCC, Rust) is not included.
+The compiler's own runtime (GCC, Rust) is not included. Neither are openssl's test suites and the Thirdparty folder of AMF,
+which the build deletes before it starts.
 
 Each library has its own license inside its archive. FFmpeg in this configuration is under the GNU GPL, version 3 or later.
 
