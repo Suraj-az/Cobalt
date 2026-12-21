@@ -18,7 +18,7 @@ $setup = Get-Item .\build\CobaltSetup-1.0.0.exe
 
 - Upload **CobaltSetup-X.Y.Z.exe** and **cobalt-update.txt**. The installed updater uses both exact names. Put the installer link first in the release notes and include its SHA-256 digest.
 - Keep the demo in the README. Skip the MP4 and separate LICENSE upload. Link to the tagged LICENSE in the notes. GitHub automatically creates the source ZIP and tarball.
-- Place direct links to the corresponding dependency sources beside the installer link. For unchanged FFmpeg 9.1 builds, reuse the [existing archive](https://github.com/Suraj-az/Cobalt/releases/download/v1.0.0/ffmpeg-9.1.tar.xz). Verify the source matches the binaries and remains freely downloadable. Provide any additional required sources and build instructions. If a dependency changes or a link stops working, host the matching sources before publishing.
+- Place direct links to the corresponding dependency sources beside the installer link. For unchanged FFmpeg 9.1 builds, link the [official source archive](https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz). Verify the source matches the binaries and remains freely downloadable. Provide any additional required sources and build instructions. If a link stops working while the binaries are available, restore access to the matching sources promptly.
 
 ## Forks
 
