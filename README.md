@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/header.webp" width="100%" alt="Cobalt playing a 72-frame 3D render with a thumbnail strip and timeline. Press Space to play or pause."></p>
+<p align="center"><img src="docs/images/header.webp" width="100%" alt="Cobalt playing a 72-frame 3D render with a thumbnail strip and timeline."></p>
 
 <p align="center">
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0%2B-blue" alt="GPL 3.0 or later"></a>
