@@ -1,0 +1,23 @@
+# The copy of Cobalt in daily use lives in this folder. None of its files belong in Git.
+/Cobalt.exe
+/settings.json*
+/presets/
+/notes/
+/logs/
+/cache/
+/bin/
+/cobalt-crash.log
+
+# Build output
+/build/
+*.exe
+*.dll
+*.pdb
+*.building
+__pycache__/
+
+# Local signing material
+*.dpapi
+*.pfx
+*.p12
+*.key

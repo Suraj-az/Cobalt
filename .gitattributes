@@ -1,0 +1,2 @@
+# Keep every file byte for byte. The sources mix line endings, and some C# strings span lines.
+* -text

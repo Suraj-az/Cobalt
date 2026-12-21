@@ -1,0 +1,1222 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Cobalt · Image Sequence Compiler" Width="1400" Height="900" MinWidth="1060" MinHeight="640"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" AllowDrop="True" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Ideal" SnapsToDevicePixels="True">
+  <Grid x:Name="RootGrid" Background="{DynamicResource Bg}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="62"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <!-- ===================== HEADER ===================== -->
+    <Border Grid.Row="0" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource LineSoft}" BorderThickness="0,0,0,1">
+      <Grid Margin="20,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Image Source="{DynamicResource Logo}" Width="32" Height="32"/>
+          <TextBlock Text="Cobalt" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Text}" Margin="11,0,0,1" VerticalAlignment="Center"/>
+          <StackPanel Orientation="Horizontal" Margin="34,0,0,0" VerticalAlignment="Center">
+            <RadioButton x:Name="navQueue" Style="{StaticResource Nav}" GroupName="nav" IsChecked="True">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE8FD;" Margin="0,0,8,0" FontSize="13"/><TextBlock Text="Queue"/></StackPanel>
+            </RadioButton>
+            <RadioButton x:Name="navPlayer" Style="{StaticResource Nav}" GroupName="nav">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE714;" Margin="0,0,8,0" FontSize="13"/><TextBlock Text="Player"/></StackPanel>
+            </RadioButton>
+            <RadioButton x:Name="navSettings" Style="{StaticResource Nav}" GroupName="nav">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE713;" Margin="0,0,8,0" FontSize="13"/><TextBlock Text="Settings"/></StackPanel>
+            </RadioButton>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+          <Border x:Name="pillWatch" Background="{DynamicResource Card}" CornerRadius="14" Padding="12,5" Margin="0,0,8,0" Visibility="Collapsed" ToolTip="Watch folder is active">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource Ico}" Text="&#xE7B3;" Foreground="{DynamicResource AccentHi}" FontSize="12"/>
+              <TextBlock Text="Watching" Margin="7,0,0,0" FontSize="12" Foreground="{DynamicResource Muted}"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ===================== QUEUE PAGE ===================== -->
+    <Grid x:Name="pageQueue" Grid.Row="1" Margin="18,16,18,18">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="16"/>
+        <ColumnDefinition x:Name="colEncode" Width="400"/>
+      </Grid.ColumnDefinitions>
+
+      <Grid Grid.Column="0">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- toolbar -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12" LastChildFill="False">
+          <Button x:Name="btnAddFolder" Style="{StaticResource Primary}" DockPanel.Dock="Left" Padding="10,8">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE710;" Margin="0,0,8,0" FontSize="12"/><TextBlock Text="Add folders"/></StackPanel>
+          </Button>
+          <Button x:Name="btnAddFiles" DockPanel.Dock="Left" Margin="8,0,0,0" Padding="10,8">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xEB9F;" Margin="0,0,8,0" FontSize="13"/><TextBlock Text="Add frames"/></StackPanel>
+          </Button>
+          <CheckBox x:Name="chkRecursiveQuick" DockPanel.Dock="Left" Margin="9,0,0,0" VerticalAlignment="Center" Content="Include subfolders"/>
+          <TextBlock x:Name="txtQueueSummary" DockPanel.Dock="Right" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" VerticalAlignment="Center" Margin="10,0,14,0" Foreground="{DynamicResource Muted}" FontSize="12"/>
+        </DockPanel>
+
+        <!-- job list -->
+        <Border x:Name="queueList" Grid.Row="1" Style="{StaticResource CardBorder}" Padding="4,6">
+          <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <StackPanel x:Name="queueSearch" Visibility="Collapsed" Margin="8,0,8,5">
+              <WrapPanel Margin="0,0,0,5" ToolTip="Shift-click a range or Ctrl-click individual sequences.">
+                <Button x:Name="btnSelectJobs" Content="Select all" Padding="9,5" Margin="0,2,5,2"/>
+                <Button x:Name="btnUp" Content="Move up" Padding="9,5" Margin="0,2,5,2"/>
+                <Button x:Name="btnDown" Content="Move down" Padding="9,5" Margin="0,2,5,2"/>
+                <Button x:Name="btnRequeue" Content="Requeue" Padding="9,5" Margin="0,2,5,2"/>
+                <Button x:Name="btnRemove" Content="Remove" Padding="9,5" Margin="0,2,5,2"/>
+                <Button x:Name="btnClearDone" Content="Clear completed" Padding="9,5" Margin="0,2,5,2"/>
+                <Button x:Name="btnClearAll" Content="Clear queue" Padding="9,5" Margin="0,2,5,2"/>
+              </WrapPanel>
+              <DockPanel>
+              <TextBlock Text="Search" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <Button x:Name="btnShowDetails" DockPanel.Dock="Right" Content="Details" Visibility="Collapsed" Margin="6,0,0,0"/>
+              <Button x:Name="btnClearSearch" DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" AutomationProperties.Name="Clear queue search"/>
+              <TextBlock x:Name="txtFilterCount" DockPanel.Dock="Right" ToolTip="Filtering only changes the list. All enabled jobs still compile." VerticalAlignment="Center" Margin="8,0,0,0" Foreground="{DynamicResource Muted}"/>
+              <TextBox x:Name="txtJobSearch" AutomationProperties.Name="Search queue by name, folder or status" ToolTip="Filter by name, folder or status. All enabled jobs still compile."/>
+              </DockPanel>
+            </StackPanel>
+            <ListBox Grid.Row="1" AutomationProperties.Name="Sequence queue" x:Name="lstJobs" Background="Transparent" BorderThickness="0" SelectionMode="Extended" ScrollViewer.CanContentScroll="False"
+                     ItemTemplate="{StaticResource JobTemplate}" ItemContainerStyle="{StaticResource JobItem}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" Foreground="{DynamicResource Text}" HorizontalContentAlignment="Stretch">
+              <ListBox.ContextMenu>
+                <ContextMenu>
+                  <MenuItem x:Name="miPlayer" Header="Open in Player" FontWeight="SemiBold"><MenuItem.Icon><TextBlock Style="{StaticResource Ico}" FontSize="13" Text="&#xE714;"/></MenuItem.Icon></MenuItem>
+                  <Separator/>
+                  <MenuItem x:Name="miSchedule" Header="Schedule selected jobs…"/>
+                  <MenuItem x:Name="miPin" Header="Pin current encode settings"/>
+                  <MenuItem x:Name="miDelivery" Header="Add output with current settings"/>
+                  <MenuItem x:Name="miHealth" Header="Check frames and export issues…"/>
+                  <MenuItem x:Name="miLatest" Header="Select latest version"/>
+                  <MenuItem x:Name="miCompareVersion" Header="Compare with newest other version"/>
+                  <Separator/>
+                  <MenuItem x:Name="miOpenSource" Header="Open sequence folder"><MenuItem.Icon><TextBlock Style="{StaticResource Ico}" FontSize="13" Text="&#xE838;"/></MenuItem.Icon></MenuItem>
+                  <MenuItem x:Name="miOpenOutput" Header="Open output folder"><MenuItem.Icon><TextBlock Style="{StaticResource Ico}" FontSize="13" Text="&#xE8DA;"/></MenuItem.Icon></MenuItem>
+                  <MenuItem x:Name="miPlay" Header="Play compiled video"><MenuItem.Icon><TextBlock Style="{StaticResource Ico}" FontSize="13" Text="&#xE768;"/></MenuItem.Icon></MenuItem>
+                  <Separator/>
+                  <MenuItem x:Name="miRename" Header="Rename output…"><MenuItem.Icon><TextBlock Style="{StaticResource Ico}" FontSize="13" Text="&#xE8AC;"/></MenuItem.Icon></MenuItem>
+                  <MenuItem x:Name="miDest" Header="Change destination…"><MenuItem.Icon><TextBlock Style="{StaticResource Ico}" FontSize="13" Text="&#xE8DE;"/></MenuItem.Icon></MenuItem>
+                  <MenuItem x:Name="miDestReset" Header="Reset name &amp; destination"><MenuItem.Icon><TextBlock Style="{StaticResource Ico}" FontSize="13" Text="&#xE7A7;"/></MenuItem.Icon></MenuItem>
+                  <Separator/>
+                  <MenuItem x:Name="miAudio" Header="Attach audio file…"><MenuItem.Icon><TextBlock Style="{StaticResource Ico}" FontSize="13" Text="&#xE8D6;"/></MenuItem.Icon></MenuItem>
+                  <MenuItem x:Name="miAudioClear" Header="Remove attached audio"><MenuItem.Icon><TextBlock Style="{StaticResource Ico}" FontSize="13" Text="&#xE74F;"/></MenuItem.Icon></MenuItem>
+                  <MenuItem x:Name="miCopyCmd" Header="Copy FFmpeg command"><MenuItem.Icon><TextBlock Style="{StaticResource Ico}" FontSize="13" Text="&#xE8C8;"/></MenuItem.Icon></MenuItem>
+                  <MenuItem x:Name="miOpenLog" Header="Open this job's log"><MenuItem.Icon><TextBlock Style="{StaticResource Ico}" FontSize="13" Text="&#xE9F9;"/></MenuItem.Icon></MenuItem>
+                  <Separator/>
+                  <MenuItem x:Name="miRequeue" Header="Reset to Queued"><MenuItem.Icon><TextBlock Style="{StaticResource Ico}" FontSize="13" Text="&#xE72C;"/></MenuItem.Icon></MenuItem>
+                  <MenuItem x:Name="miCancelJob" Header="Cancel this job"><MenuItem.Icon><TextBlock Style="{StaticResource Ico}" FontSize="13" Text="&#xE71A;"/></MenuItem.Icon></MenuItem>
+                  <MenuItem x:Name="miRemove" Header="Remove from queue"><MenuItem.Icon><TextBlock Style="{StaticResource Ico}" FontSize="13" Text="&#xE74D;"/></MenuItem.Icon></MenuItem>
+                </ContextMenu>
+              </ListBox.ContextMenu>
+            </ListBox>
+            <TextBlock Grid.Row="1" x:Name="txtNoMatches" Visibility="Collapsed" Text="No results. Clear the search to see all jobs." Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            <Button Grid.Row="1" x:Name="pnlEmpty" Cursor="Hand" AutomationProperties.Name="Choose render folders or image frames" Background="Transparent" Foreground="{DynamicResource Text}">
+              <Button.Template>
+                <ControlTemplate TargetType="Button">
+                  <Border x:Name="dropZone" CornerRadius="10" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
+                    <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="dropZone" Property="BorderBrush" Value="{DynamicResource AccentHi}"/></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="dropZone" Property="BorderBrush" Value="{DynamicResource AccentHi}"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Button.Template>
+              <Button.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="Choose folders…"/>
+                  <MenuItem Header="Choose frames…"/>
+                </ContextMenu>
+              </Button.ContextMenu>
+              <StackPanel x:Name="dropMessage" MaxWidth="560" HorizontalAlignment="Center">
+              <Border Width="72" Height="72" CornerRadius="20" Background="{DynamicResource AccentSoft}" HorizontalAlignment="Center">
+                <TextBlock Style="{StaticResource Ico}" Text="&#xE8B7;" FontSize="30" HorizontalAlignment="Center" Foreground="{DynamicResource AccentHi}"/>
+              </Border>
+              <TextBlock Text="Drop render folders here" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,18,0,6"/>
+              <TextBlock Text="Click to choose folders or individual frames. Cobalt groups them into sequences." Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0">
+                <Border Background="{DynamicResource Card2}" CornerRadius="16" Padding="12,6"><TextBlock FontSize="12" Foreground="{DynamicResource Muted}"><Run Text="1" FontWeight="Bold" Foreground="{DynamicResource AccentHi}"/><Run Text="  Add renders"/></TextBlock></Border>
+                <TextBlock Style="{StaticResource Ico}" Text="&#xE76C;" FontSize="10" Foreground="{DynamicResource Faint}" Margin="8,0"/>
+                <Border Background="{DynamicResource Card2}" CornerRadius="16" Padding="12,6"><TextBlock FontSize="12" Foreground="{DynamicResource Muted}"><Run Text="2" FontWeight="Bold" Foreground="{DynamicResource AccentHi}"/><Run Text="  Pick a preset"/></TextBlock></Border>
+                <TextBlock Style="{StaticResource Ico}" Text="&#xE76C;" FontSize="10" Foreground="{DynamicResource Faint}" Margin="8,0"/>
+                <Border Background="{DynamicResource Card2}" CornerRadius="16" Padding="12,6"><TextBlock FontSize="12" Foreground="{DynamicResource Muted}"><Run Text="3" FontWeight="Bold" Foreground="{DynamicResource AccentHi}"/><Run Text="  Start queue"/></TextBlock></Border>
+              </StackPanel>
+              <TextBlock Text="PNG · EXR · TIFF · JPG · TGA · DPX · BMP · WebP" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" Margin="0,18,0,0" FontSize="11.5"/>
+            </StackPanel>
+            </Button>
+            <Border Grid.RowSpan="2" x:Name="dropHint" Visibility="Collapsed" CornerRadius="12" BorderBrush="{DynamicResource AccentHi}" BorderThickness="2" Background="{DynamicResource DropBg}" IsHitTestVisible="False">
+              <TextBlock Text="Release to add" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Text}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+          </Grid>
+        </Border>
+
+        <!-- details of the selected job -->
+        <Border x:Name="pnlDetails" Grid.Row="2" Style="{StaticResource CardBorder}" Margin="0,12,0,0" Padding="16,14" Visibility="Collapsed">
+          <DockPanel>
+            <Button x:Name="btnBackToQueue" DockPanel.Dock="Top" Content="Back to queue" Visibility="Collapsed" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition x:Name="colThumb" Width="224"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border x:Name="detailThumb" Width="224" Height="126" CornerRadius="10" Background="{DynamicResource PreviewBg}" VerticalAlignment="Top" ClipToBounds="True">
+                  <Grid>
+                    <TextBlock x:Name="txtThumb" Text="Loading preview…" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12"/>
+                    <Image x:Name="imgThumb" Stretch="Uniform"/>
+                  </Grid>
+                </Border>
+                <StackPanel x:Name="detailText" Grid.Column="1" Margin="18,0,0,0">
+                  <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                      <Button x:Name="btnDetPlay" Style="{StaticResource GhostIcon}" Content="&#xE768;" ToolTip="Open in the Player (frame by frame)"/>
+                      <Button x:Name="btnDetOpen" Style="{StaticResource GhostIcon}" Content="&#xE838;" ToolTip="Open the sequence folder"/>
+                      <Button x:Name="btnDetCopy" Style="{StaticResource GhostIcon}" Content="&#xE8C8;" ToolTip="Copy the FFmpeg command"/>
+                      <Button x:Name="btnDetCmd" Style="{StaticResource GhostIcon}" Content="&#xE756;" ToolTip="Show / hide the FFmpeg command"/>
+                    </StackPanel>
+                    <TextBlock x:Name="txtDetName" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                  </DockPanel>
+                  <TextBlock x:Name="txtDetPath" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Foreground="{DynamicResource Muted}" FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,2,0,9"/>
+                  <WrapPanel x:Name="pnlChips"/>
+                  <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="File name" Foreground="{DynamicResource Faint}" FontSize="11.5" VerticalAlignment="Center"/>
+                    <Grid Grid.Column="1">
+                      <TextBox x:Name="txtDetOutName" FontSize="12" Padding="8,3,44,3"/>
+                      <TextBlock x:Name="txtDetExt" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,0" Foreground="{DynamicResource Faint}" FontSize="11.5" IsHitTestVisible="False"/>
+                    </Grid>
+                    <Button x:Name="btnDetNameReset" Grid.Column="2" Style="{StaticResource GhostIcon}" Content="&#xE7A7;" ToolTip="Go back to the automatic name"/>
+                  </Grid>
+                  <Grid Margin="0,5,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="Saves to" Foreground="{DynamicResource Faint}" FontSize="11.5" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="txtDetOut" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Grid.Column="1" Foreground="{DynamicResource AccentHi}" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                      <Button x:Name="btnDetDest" Content="Change…" Padding="10,4" Margin="6,0,0,0" FontSize="11.5"/>
+                      <Button x:Name="btnDetDestReset" Style="{StaticResource GhostIcon}" Content="&#xE7A7;" ToolTip="Go back to the default location"/>
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock x:Name="txtDetEst" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Text}" Margin="0,6,0,0"/>
+                  <TextBlock x:Name="txtDetWarn" Foreground="{DynamicResource Muted}" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                  <TextBox x:Name="txtCommand" Margin="0,10,0,0" IsReadOnly="True" TextWrapping="Wrap" FontFamily="{StaticResource Mono}" FontSize="11" MaxHeight="120"
+                           VerticalScrollBarVisibility="Auto" Foreground="{DynamicResource CodeText}" Visibility="Collapsed"/>
+                </StackPanel>
+              </Grid>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+
+        <!-- run bar -->
+        <Border Grid.Row="3" Style="{StaticResource CardBorder}" Margin="0,12,0,0" Padding="12,10">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+              <DockPanel>
+                <TextBlock x:Name="txtRunPct" DockPanel.Dock="Right" Foreground="{DynamicResource Muted}" FontSize="12"/>
+                <TextBlock x:Name="txtRunStatus" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" TextTrimming="CharacterEllipsis" Text="Ready" FontWeight="SemiBold" FontSize="14"/>
+              </DockPanel>
+              <TextBlock x:Name="txtRunDetail" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="Add sequences, pick a preset, then press Start." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,3,0,9" TextTrimming="CharacterEllipsis"/>
+              <ProgressBar x:Name="pbOverall" Maximum="100" Value="0" Height="6"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button x:Name="btnPause" Padding="10,9" Margin="0,0,8,0" IsEnabled="False">
+                <StackPanel Orientation="Horizontal"><TextBlock x:Name="icoPause" Style="{StaticResource Ico}" Text="&#xE769;" Margin="0,0,8,0" FontSize="12"/><TextBlock x:Name="txtPause" Text="Pause"/></StackPanel>
+              </Button>
+              <Button x:Name="btnCancel" Padding="10,9" Margin="0,0,8,0" IsEnabled="False">
+                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE71A;" Margin="0,0,8,0" FontSize="12"/><TextBlock Text="Stop"/></StackPanel>
+              </Button>
+              <Button x:Name="btnStart" Style="{StaticResource Primary}" Padding="14,10">
+                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE768;" Margin="0,0,9,0" FontSize="13"/><TextBlock Text="Start queue" FontSize="13.5"/></StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <!-- ===================== ENCODE PANEL ===================== -->
+      <ScrollViewer x:Name="svEncode" Grid.Column="2" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+        <StackPanel x:Name="pnlEncode">
+          <!-- preset -->
+          <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+            <StackPanel>
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Button x:Name="btnPresetReset" Content="Reset" Padding="9,5" Margin="4,0,0,0"/>
+                  <Button x:Name="btnPresetSave" Content="Save" Padding="9,5" Margin="4,0,0,0"/>
+                  <Button x:Name="btnPresetDelete" Content="Delete" Padding="9,5" Margin="4,0,0,0"/>
+                </StackPanel>
+                <TextBlock Text="Preset" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0"/>
+              </DockPanel>
+              <ComboBox x:Name="cbPreset" MaxDropDownHeight="300" Margin="0,10,0,0" AutomationProperties.Name="Encoding preset"/>
+              <TextBlock x:Name="txtPresetHint" Style="{StaticResource Hint}" Margin="0,8,0,0"/>
+              <TextBlock x:Name="txtLocked" Text="Settings are locked while the queue is running." Style="{StaticResource Hint}" Foreground="{DynamicResource Warn}" Margin="0,6,0,0" Visibility="Collapsed"/>
+            </StackPanel>
+          </Border>
+
+          <!-- basics -->
+          <Border x:Name="cardBasics" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="Video" Style="{StaticResource CardTitle}" Margin="0,0,0,14"/>
+              <StackPanel Style="{StaticResource FieldRow}">
+                <TextBlock Text="Format" Style="{StaticResource Label}"/>
+                <ComboBox x:Name="cbCodec"/>
+                <TextBlock x:Name="txtCodecHint" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+              </StackPanel>
+              <StackPanel x:Name="pnlProfile" Style="{StaticResource FieldRow}">
+                <TextBlock x:Name="lblProfile" Text="Profile" Style="{StaticResource Label}"/>
+                <ComboBox x:Name="cbProfile"/>
+              </StackPanel>
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="File type" Style="{StaticResource Label}"/><ComboBox x:Name="cbContainer"/></StackPanel>
+                <StackPanel Grid.Column="2" Style="{StaticResource FieldRow}"><TextBlock Text="Frame rate" Style="{StaticResource Label}"/><ComboBox x:Name="cbInFps"/></StackPanel>
+              </Grid>
+              <StackPanel x:Name="pnlInFpsCustom" Style="{StaticResource FieldRow}"><TextBlock Text="Custom frame rate (fps)" Style="{StaticResource Label}"/><TextBox x:Name="txtInFps"/></StackPanel>
+              <StackPanel Style="{StaticResource FieldRow}">
+                <TextBlock Text="Size" Style="{StaticResource Label}"/>
+                <ComboBox x:Name="cbResolution"/>
+              </StackPanel>
+              <Grid x:Name="pnlCustomRes" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <StackPanel><TextBlock Text="Width (0 = auto)" Style="{StaticResource Label}"/><TextBox x:Name="txtWidth"/></StackPanel>
+                <StackPanel Grid.Column="2"><TextBlock Text="Height (0 = auto)" Style="{StaticResource Label}"/><TextBox x:Name="txtHeight"/></StackPanel>
+              </Grid>
+              <StackPanel x:Name="pnlFit" Style="{StaticResource FieldRow}"><TextBlock Text="If the shape doesn't match" Style="{StaticResource Label}"/><ComboBox x:Name="cbFit"/></StackPanel>
+              <StackPanel x:Name="pnlQuality" Margin="0,2,0,4">
+                <DockPanel Margin="0,0,0,4">
+                  <Border DockPanel.Dock="Right" Background="{DynamicResource AccentSoft}" CornerRadius="8" Padding="8,2">
+                    <TextBlock x:Name="txtQualityVal" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource NavSelText}"/>
+                  </Border>
+                  <TextBlock x:Name="lblQuality" Text="Quality" Style="{StaticResource Label}" Margin="0" VerticalAlignment="Center"/>
+                </DockPanel>
+                <Slider x:Name="slQuality" Minimum="-51" Maximum="0" Value="-18"/>
+                <DockPanel Margin="0,1,0,0">
+                  <TextBlock DockPanel.Dock="Right" Text="Best quality" FontSize="11" Foreground="{DynamicResource Faint}"/>
+                  <TextBlock Text="Smaller file" FontSize="11" Foreground="{DynamicResource Faint}"/>
+                </DockPanel>
+                <TextBlock x:Name="txtQualityHint" Style="{StaticResource Hint}" Margin="0,8,0,10" Foreground="{DynamicResource Muted}"/>
+              </StackPanel>
+              <StackPanel Style="{StaticResource FieldRow}">
+                <TextBlock Text="Save videos to" Style="{StaticResource Label}"/>
+                <ComboBox x:Name="cbSaveTo"/>
+              </StackPanel>
+              <Grid x:Name="pnlBitrate" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <StackPanel><TextBlock Text="Bitrate (Mbps)" Style="{StaticResource Label}"/><TextBox x:Name="txtBitrate"/></StackPanel>
+                <StackPanel x:Name="pnlMaxBitrate" Grid.Column="2"><TextBlock Text="Peak bitrate (Mbps)" Style="{StaticResource Label}"/><TextBox x:Name="txtMaxBitrate"/></StackPanel>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- advanced switch -->
+          <Border Style="{StaticResource CardBorder}" Padding="18,13" Margin="0,0,0,12">
+            <DockPanel>
+              <StackPanel>
+                <TextBlock Text="Advanced options" FontWeight="SemiBold"/>
+                <TextBlock x:Name="txtAdvState" Style="{StaticResource Hint}" Margin="0,2,0,0"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+
+          <StackPanel x:Name="pnlAdvanced">
+            <Expander Header="Encoder">
+              <StackPanel>
+                <StackPanel x:Name="pnlRate" Style="{StaticResource FieldRow}"><TextBlock Text="Compression mode" Style="{StaticResource Label}"/><ComboBox x:Name="cbRateMode"/></StackPanel>
+                <CheckBox x:Name="chkTwoPass" Content="Two-pass encoding"/>
+                <StackPanel x:Name="pnlSpeed" Style="{StaticResource FieldRow}"><TextBlock x:Name="lblSpeed" Text="Encoding speed" Style="{StaticResource Label}"/><ComboBox x:Name="cbSpeed"/></StackPanel>
+                <StackPanel x:Name="pnlTune" Style="{StaticResource FieldRow}"><TextBlock Text="Tune for" Style="{StaticResource Label}"/><ComboBox x:Name="cbTune"/></StackPanel>
+                <Grid x:Name="pnlPixel">
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <StackPanel x:Name="pnlChroma" Style="{StaticResource FieldRow}"><TextBlock Text="Color detail" Style="{StaticResource Label}"/><ComboBox x:Name="cbChroma"/></StackPanel>
+                  <StackPanel x:Name="pnlDepth" Grid.Column="2" Style="{StaticResource FieldRow}"><TextBlock Text="Bit depth" Style="{StaticResource Label}"/><ComboBox x:Name="cbDepth"/></StackPanel>
+                </Grid>
+                <TextBlock x:Name="txtPixInfo" Style="{StaticResource Hint}" Margin="0,0,0,14"/>
+              </StackPanel>
+            </Expander>
+            <Expander Header="Frames &amp; timing">
+              <StackPanel>
+                <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Output frame rate" Style="{StaticResource Label}"/><ComboBox x:Name="cbOutFps"/></StackPanel>
+                <StackPanel x:Name="pnlOutFpsCustom" Style="{StaticResource FieldRow}"><TextBlock Text="Custom output fps" Style="{StaticResource Label}"/><TextBox x:Name="txtOutFps"/></StackPanel>
+                <StackPanel x:Name="pnlFpsConvert" Style="{StaticResource FieldRow}"><TextBlock Text="Frame rate conversion" Style="{StaticResource Label}"/><ComboBox x:Name="cbFpsConvert"/></StackPanel>
+                <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Frames to include" Style="{StaticResource Label}"/><ComboBox x:Name="cbRange"/></StackPanel>
+                <Grid x:Name="pnlRangeCustom" Margin="0,0,0,14">
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <StackPanel><TextBlock Text="First frame" Style="{StaticResource Label}"/><TextBox x:Name="txtStartFrame"/></StackPanel>
+                  <StackPanel Grid.Column="2"><TextBlock Text="Last frame" Style="{StaticResource Label}"/><TextBox x:Name="txtEndFrame"/></StackPanel>
+                </Grid>
+                <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Missing frames" Style="{StaticResource Label}"/><ComboBox x:Name="cbGapMode"/></StackPanel>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Fade in (sec)" Style="{StaticResource Label}"/><TextBox x:Name="txtFadeIn"/></StackPanel>
+                  <StackPanel Grid.Column="2" Style="{StaticResource FieldRow}"><TextBlock Text="Fade out (sec)" Style="{StaticResource Label}"/><TextBox x:Name="txtFadeOut"/></StackPanel>
+                </Grid>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Hold first frame (sec)" Style="{StaticResource Label}"/><TextBox x:Name="txtHoldStart"/></StackPanel>
+                  <StackPanel Grid.Column="2" Style="{StaticResource FieldRow}"><TextBlock Text="Hold last frame (sec)" Style="{StaticResource Label}"/><TextBox x:Name="txtHoldEnd"/></StackPanel>
+                </Grid>
+              </StackPanel>
+            </Expander>
+            <Expander Header="Image &amp; color">
+              <StackPanel>
+                <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Resize quality" Style="{StaticResource Label}"/><ComboBox x:Name="cbScaler"/></StackPanel>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Color space" Style="{StaticResource Label}"/><ComboBox x:Name="cbColor"/></StackPanel>
+                  <StackPanel Grid.Column="2" Style="{StaticResource FieldRow}"><TextBlock Text="Color range" Style="{StaticResource Label}"/><ComboBox x:Name="cbColorRange"/></StackPanel>
+                </Grid>
+                <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="EXR files" Style="{StaticResource Label}"/><ComboBox x:Name="cbExr"/></StackPanel>
+                <TextBlock Text="Bake a .cube LUT into the video" Style="{StaticResource Label}"/>
+                <DockPanel Margin="0,0,0,8"><Button DockPanel.Dock="Right" x:Name="btnDeliveryLut" Content="Browse" Margin="6,0,0,0"/><TextBox x:Name="txtDeliveryLut"/></DockPanel>
+                <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Transparency" Style="{StaticResource Label}"/><ComboBox x:Name="cbAlpha"/></StackPanel>
+                <StackPanel x:Name="pnlBg" Style="{StaticResource FieldRow}">
+                  <TextBlock Text="Background color" Style="{StaticResource Label}"/>
+                  <DockPanel>
+                    <Border x:Name="swBg" DockPanel.Dock="Right" Width="33" Height="33" CornerRadius="8" Margin="8,0,0,0" BorderBrush="{DynamicResource Line}" BorderThickness="1" Background="Black"/>
+                    <TextBox x:Name="txtBg"/>
+                  </DockPanel>
+                </StackPanel>
+              </StackPanel>
+            </Expander>
+            <Expander Header="Burn-in overlay">
+              <StackPanel>
+                <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Show on the video" Style="{StaticResource Label}"/><ComboBox x:Name="cbBurnIn"/></StackPanel>
+                <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Opening slate in output frames (0 = off)" Style="{StaticResource Label}"/><TextBox x:Name="txtSlateFrames"/></StackPanel>
+                <Grid x:Name="pnlBurn">
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="100"/></Grid.ColumnDefinitions>
+                  <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Position" Style="{StaticResource Label}"/><ComboBox x:Name="cbBurnPos"/></StackPanel>
+                  <StackPanel Grid.Column="2" Style="{StaticResource FieldRow}"><TextBlock Text="Text size" Style="{StaticResource Label}"/><TextBox x:Name="txtBurnSize"/></StackPanel>
+                </Grid>
+              </StackPanel>
+            </Expander>
+            <Expander Header="Audio">
+              <StackPanel>
+                <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Soundtrack" Style="{StaticResource Label}"/><ComboBox x:Name="cbAudioMode"/></StackPanel>
+                <StackPanel x:Name="pnlAudioFile" Style="{StaticResource FieldRow}">
+                  <TextBlock Text="Audio file" Style="{StaticResource Label}"/>
+                  <DockPanel>
+                    <Button x:Name="btnBrowseAudio" DockPanel.Dock="Right" Style="{StaticResource IconBtn}" Content="&#xE8DA;" ToolTip="Browse"/>
+                    <TextBox x:Name="txtAudioFile"/>
+                  </DockPanel>
+                </StackPanel>
+                <StackPanel x:Name="pnlAudioOpts">
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Audio format" Style="{StaticResource Label}"/><ComboBox x:Name="cbAudioCodec"/></StackPanel>
+                    <StackPanel Grid.Column="2" Style="{StaticResource FieldRow}"><TextBlock Text="Bitrate (kbps)" Style="{StaticResource Label}"/><ComboBox x:Name="cbAudioBitrate"/></StackPanel>
+                  </Grid>
+                  <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Sample rate" Style="{StaticResource Label}"/><ComboBox x:Name="cbAudioRate"/></StackPanel>
+                  <CheckBox x:Name="chkShortest" Content="End when the shorter of video/audio ends"/>
+                </StackPanel>
+                <TextBlock Text="Tip: right-click a sequence in the queue to attach audio to just that one." Style="{StaticResource Hint}" Margin="0,0,0,14"/>
+              </StackPanel>
+            </Expander>
+            <Expander Header="Expert">
+              <StackPanel>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Keyframe every (frames)" Style="{StaticResource Label}"/><TextBox x:Name="txtKeyint"/></StackPanel>
+                  <StackPanel Grid.Column="2" Style="{StaticResource FieldRow}"><TextBlock Text="B-frames" Style="{StaticResource Label}"/><TextBox x:Name="txtBFrames"/></StackPanel>
+                </Grid>
+                <CheckBox x:Name="chkFastStart" Content="Fast start (web-optimised)"/>
+                <CheckBox x:Name="chkMetadata" Content="Write title and source info into the file"/>
+                <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Extra video filters" Style="{StaticResource Label}"/><TextBox x:Name="txtExtraFilters" FontFamily="{StaticResource Mono}" FontSize="11.5"/></StackPanel>
+                <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Extra FFmpeg arguments" Style="{StaticResource Label}"/><TextBox x:Name="txtExtraArgs" FontFamily="{StaticResource Mono}" FontSize="11.5"/></StackPanel>
+              </StackPanel>
+            </Expander>
+          </StackPanel>
+          <TextBlock x:Name="txtOutputSummary" Style="{StaticResource Hint}" Margin="4,2,4,10"/>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+
+    <!-- ===================== PLAYER PAGE ===================== -->
+    <Grid x:Name="pagePlayer" Grid.Row="1" Visibility="Collapsed" Margin="18,14,18,16" Focusable="True" FocusVisualStyle="{x:Null}">
+      <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid x:Name="playerContent">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <WrapPanel ItemHeight="40" Margin="0,0,0,6">
+            <ComboBox x:Name="cbPlayerJob" Width="260" VerticalAlignment="Center"/>
+            <Button x:Name="btnPlayerOpen" VerticalAlignment="Center" Margin="8,0,0,0" Style="{StaticResource IconBtn}" Content="&#xE8E5;" ToolTip="Open a sequence from a folder"/>
+            <ComboBox x:Name="cbCompare" Width="170" VerticalAlignment="Center" Margin="14,0,0,0" ToolTip="Show a second sequence next to this one, e.g. v01 against v02 of the same shot"/>
+            <Border x:Name="pnlCompareMode" VerticalAlignment="Center" Background="{DynamicResource Card}" CornerRadius="9" Padding="3" Margin="8,0,0,0" Visibility="Collapsed">
+              <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="rbCmpSide" Style="{StaticResource Seg}" GroupName="pcmp" Content="Side by side"/>
+                <RadioButton x:Name="rbCmpDiff" Style="{StaticResource Seg}" GroupName="pcmp" Content="Diff" ToolTip="Paused absolute RGB difference in 8-bit display values. B is sampled to A. Play returns to wipe."/>
+                <RadioButton x:Name="rbCmpWipe" Style="{StaticResource Seg}" GroupName="pcmp" Content="Wipe" IsChecked="True" ToolTip="Drag the white line to wipe between the two"/>
+              </StackPanel>
+            </Border>
+            <CheckBox x:Name="chkPlayerLoop" Content="Loop" Margin="14,0,0,0" VerticalAlignment="Center" IsChecked="True"/>
+            <ComboBox x:Name="cbPlayerFps" VerticalAlignment="Center" Width="104" Margin="10,0,0,0" ToolTip="Frame rate of the sequence"/>
+            <ComboBox x:Name="cbPlayerSpeed" VerticalAlignment="Center" Width="82" Margin="10,0,0,0" ToolTip="Playback speed - does not change the frame rate the video is compiled with"/>
+            <Border VerticalAlignment="Center" Background="{DynamicResource Card}" CornerRadius="9" Padding="3" Margin="10,0,0,0">
+              <ToggleButton x:Name="tgGrid" Style="{StaticResource Seg}" IsChecked="True" ToolTip="Show or hide the frame grid (Ctrl+G)">
+                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE80A;" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock Text="Grid" VerticalAlignment="Center"/></StackPanel>
+              </ToggleButton>
+            </Border>
+            <Border VerticalAlignment="Center" Background="{DynamicResource Card}" CornerRadius="9" Padding="3" Margin="10,0,0,0">
+              <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="rbProxy" Style="{StaticResource Seg}" GroupName="pmode" Content="Proxy" IsChecked="True"/>
+                <RadioButton x:Name="rbOriginal" Style="{StaticResource Seg}" GroupName="pmode" Content="Original"/>
+              </StackPanel>
+            </Border>
+          </WrapPanel>
+
+          <Grid Grid.Row="1" MinHeight="206">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition x:Name="colGrid" Width="360" MinWidth="0"/>
+              <ColumnDefinition x:Name="colGridSplit" Width="10"/>
+              <ColumnDefinition Width="*" MinWidth="320"/>
+            </Grid.ColumnDefinitions>
+            <Border x:Name="pnlGrid" Grid.Column="0" Background="{DynamicResource Card}" CornerRadius="14" ClipToBounds="True">
+              <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="8,7,8,2">
+                  <Border Background="{DynamicResource Field}" CornerRadius="8" Padding="2">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton x:Name="rbPanelFrames" Style="{StaticResource Seg}" GroupName="ppanel" Content="Frames" IsChecked="True"/>
+                      <RadioButton x:Name="rbPanelNotes" Style="{StaticResource Seg}" GroupName="ppanel" Content="Notes"/>
+                    </StackPanel>
+                  </Border>
+                  <Border x:Name="pnlGridSizes" DockPanel.Dock="Right" Background="{DynamicResource Field}" CornerRadius="8" Padding="2">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton x:Name="rbGridS" Style="{StaticResource Seg}" GroupName="pgrid" Content="S" ToolTip="Small tiles"/>
+                      <RadioButton x:Name="rbGridM" Style="{StaticResource Seg}" GroupName="pgrid" Content="M" IsChecked="True" ToolTip="Medium tiles"/>
+                      <RadioButton x:Name="rbGridL" Style="{StaticResource Seg}" GroupName="pgrid" Content="L" ToolTip="Large tiles"/>
+                    </StackPanel>
+                  </Border>
+                  <TextBlock x:Name="txtGridInfo" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Margin="8,0" FontSize="11.5" VerticalAlignment="Center" Foreground="{DynamicResource Faint}"/>
+                </DockPanel>
+                <Grid>
+                  <Grid x:Name="pnlFramesBody" Margin="2,0,2,4">
+                    <Canvas x:Name="cvGrid" Background="Transparent" ClipToBounds="True" Cursor="Hand" Margin="0,0,10,0"/>
+                    <ScrollBar x:Name="sbGrid" Orientation="Vertical" HorizontalAlignment="Right" Width="10" Visibility="Collapsed"/>
+                  </Grid>
+                  <DockPanel x:Name="pnlNotesBody" Visibility="Collapsed" Margin="6,4,6,6">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="2,2,0,8">
+                      <Button x:Name="btnNotesAdd" Padding="10,5">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE710;" FontSize="11" Margin="0,0,6,0"/><TextBlock Text="Note"/></StackPanel>
+                      </Button>
+                      <Button x:Name="btnNotesExport" Padding="10,5" Margin="6,0,0,0" ToolTip="Export the notes as a review list or as Premiere Pro markers">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xEDE1;" FontSize="11" Margin="0,0,6,0"/><TextBlock Text="Export"/><TextBlock Style="{StaticResource Ico}" Text="&#xE70D;" FontSize="9" Margin="6,1,0,0"/></StackPanel>
+                        <Button.ContextMenu>
+                          <ContextMenu>
+                            <MenuItem x:Name="miNotesHtml" Header="Review list with pictures (web page)…"/>
+                            <MenuItem x:Name="miNotesCsv" Header="Spreadsheet (CSV)…"/>
+                            <MenuItem x:Name="miNotesXml" Header="Premiere Pro markers (XML)…"/>
+                          </ContextMenu>
+                        </Button.ContextMenu>
+                      </Button>
+                    </StackPanel>
+                    <TextBlock x:Name="txtNotesEmpty" DockPanel.Dock="Top" Text="No notes yet. Shift-click the image to mark a spot, or press N or + Note to pin a comment to the frame on screen. Notes are kept with the sequence and show as yellow marks on the frame bar." TextWrapping="Wrap" Foreground="{DynamicResource Faint}" FontSize="12" Margin="6,4" LineHeight="17"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="pnlNotesList"/></ScrollViewer>
+                  </DockPanel>
+                </Grid>
+              </DockPanel>
+            </Border>
+            <GridSplitter x:Name="splGrid" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" ResizeBehavior="PreviousAndNext" ResizeDirection="Columns" Focusable="False" Cursor="SizeWE"/>
+            <Border Grid.Column="2" Background="{DynamicResource ViewerBg}" CornerRadius="14" ClipToBounds="True">
+              <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Border x:Name="pnlViewTools" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6,4" Background="{DynamicResource Card}" CornerRadius="9" Padding="3" Opacity="0.94">
+                  <WrapPanel>
+                    <RadioButton x:Name="rbZoomFit" Style="{StaticResource Seg}" GroupName="pzoom" Content="Fit" IsChecked="True"/>
+                    <RadioButton x:Name="rbZoom100" Style="{StaticResource Seg}" GroupName="pzoom" Content="100%"/>
+                    <TextBlock x:Name="txtZoom" FontSize="11.5" VerticalAlignment="Center" Margin="4,0" Foreground="{DynamicResource Muted}" FontFamily="{StaticResource Mono}"/>
+                    <Rectangle Width="1" Margin="4,5" Fill="{DynamicResource Line}"/>
+                    <RadioButton x:Name="rbChRGB" Style="{StaticResource Seg}" GroupName="pch" Content="RGB" IsChecked="True"/>
+                    <RadioButton x:Name="rbChR" Style="{StaticResource Seg}" GroupName="pch" Content="R"/>
+                    <RadioButton x:Name="rbChG" Style="{StaticResource Seg}" GroupName="pch" Content="G"/>
+                    <RadioButton x:Name="rbChB" Style="{StaticResource Seg}" GroupName="pch" Content="B"/>
+                    <RadioButton x:Name="rbChA" Style="{StaticResource Seg}" GroupName="pch" Content="A"/>
+                    <RadioButton x:Name="rbChY" Style="{StaticResource Seg}" GroupName="pch" Content="Y"/>
+                    <Rectangle Width="1" Margin="4,5" Fill="{DynamicResource Line}"/>
+                    <ToggleButton x:Name="tgLoupe" Style="{StaticResource Seg}"><TextBlock Style="{StaticResource Ico}" Text="&#xE71E;" FontSize="12"/></ToggleButton>
+                    <StackPanel x:Name="pnlLayer" Orientation="Horizontal" Visibility="Collapsed">
+                      <Rectangle Width="1" Margin="4,5" Fill="{DynamicResource Line}"/>
+                      <ComboBox x:Name="cbPlayerLayer" Width="160" Margin="4,0,2,0" ToolTip="Pass (AOV) of the multi-layer EXR to show"/>
+                    </StackPanel>
+                  </WrapPanel>
+                </Border>
+                <TextBlock Grid.Row="2" x:Name="txtPlayerInfo" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                           Margin="10,4" Foreground="White" FontSize="11" FontFamily="{StaticResource Mono}"/>
+                <Grid Grid.Row="1" MinHeight="138">
+                  <Grid x:Name="vpHost" Background="Transparent"/>
+                  <Border x:Name="badgeRate" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,14,12,12" Background="#C0000000" CornerRadius="8" Padding="12,5" Visibility="Collapsed" IsHitTestVisible="False">
+                    <TextBlock x:Name="txtRate" Foreground="White" FontSize="13" FontWeight="SemiBold"/>
+                  </Border>
+                  <Border x:Name="badgeMissing" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" Background="#E0DC2626" CornerRadius="7" Padding="10,5" Visibility="Collapsed" IsHitTestVisible="False">
+                    <TextBlock Text="MISSING FRAME · holding previous" Foreground="White" FontSize="11.5" FontWeight="SemiBold"/>
+                  </Border>
+                  <Border x:Name="badgeDrop" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12" Background="#99000000" CornerRadius="7" Padding="8,3" Visibility="Collapsed" IsHitTestVisible="False">
+                    <TextBlock x:Name="txtDrop" Foreground="#FBBF24" FontSize="11"/>
+                  </Border>
+                  <Border x:Name="pnlPlayerBuild" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,18" MaxWidth="390" Background="#D90B0E14" CornerRadius="12" Padding="16,11" Visibility="Collapsed" IsHitTestVisible="False">
+                    <StackPanel>
+                      <TextBlock x:Name="txtPlayerBuild" Text="Preparing preview…" Foreground="White" FontSize="13" FontWeight="SemiBold"/>
+                      <TextBlock x:Name="txtPlayerBuildDetail" Foreground="#B3FFFFFF" FontSize="11.5" Margin="0,2,0,8" TextWrapping="Wrap"/>
+                      <ProgressBar x:Name="pbPlayerBuild" Maximum="100" Height="4"/>
+                    </StackPanel>
+                  </Border>
+                  <Border x:Name="badgeBuffer" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#C0000000" CornerRadius="10" Padding="16,9" Visibility="Collapsed" IsHitTestVisible="False">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Style="{StaticResource Ico}" Text="&#xE916;" FontSize="13" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                      <TextBlock Text="Catching up with the preview…" Foreground="White" FontSize="12.5" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Border>
+                  <StackPanel x:Name="pnlPlayerEmpty" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Style="{StaticResource Ico}" Text="&#xE714;" FontSize="36" HorizontalAlignment="Center" Foreground="#66FFFFFF"/>
+                    <TextBlock Text="Pick a sequence to preview" Foreground="#CCFFFFFF" FontSize="16" HorizontalAlignment="Center" Margin="0,12,0,4"/>
+                    <TextBlock Text="Select a sequence above or double-click one in Queue." TextWrapping="Wrap" TextAlignment="Center" Foreground="#80FFFFFF" FontSize="12" HorizontalAlignment="Center"/>
+                  </StackPanel>
+                </Grid>
+              </Grid>
+            </Border>
+          </Grid>
+
+          <Border x:Name="playerStrip" Grid.Row="2" Margin="0,10,0,0" Height="82" CornerRadius="12" Background="{DynamicResource Card}" ClipToBounds="True">
+            <Canvas x:Name="cvStrip" Background="Transparent" ClipToBounds="True" Cursor="Hand"/>
+          </Border>
+
+          <Border x:Name="playerTimeline" Grid.Row="3" Style="{StaticResource CardBorder}" Margin="0,10,0,0" Padding="12,8">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="58"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+              <TextBlock Text="Frames" Foreground="{DynamicResource Faint}" FontSize="11" VerticalAlignment="Center"/>
+              <Canvas x:Name="cvTimeline" Grid.Column="1" Height="52" Margin="0,2,0,0" Background="Transparent" ClipToBounds="True" Cursor="Hand"/>
+              <TextBlock x:Name="lblAudioLane" Grid.Row="1" Text="Audio" Foreground="{DynamicResource Faint}" FontSize="11" VerticalAlignment="Center"/>
+              <Canvas x:Name="cvAudio" Grid.Row="1" Grid.Column="1" Height="42" Margin="0,6,0,0" Background="{DynamicResource Field}" ClipToBounds="True" Cursor="SizeWE"/>
+            </Grid>
+          </Border>
+
+        </Grid>
+      </ScrollViewer>
+      <Border x:Name="playerTransport" Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,8,0,0" Padding="8,5">
+        <WrapPanel HorizontalAlignment="Center" ItemHeight="40">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="btnSetIn" Content="In" Padding="10,5" ToolTip="Start the compile at this frame (I)"/>
+            <Button x:Name="btnSetOut" Content="Out" Padding="10,5" Margin="6,0,0,0" ToolTip="End the compile at this frame (O)"/>
+            <Button x:Name="btnClearRange" Style="{StaticResource GhostIcon}" Content="&#xE711;" ToolTip="Compile every frame again"/>
+            <Button x:Name="btnAddNote" Padding="9,5" Margin="8,0,0,0">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE70B;" FontSize="12" Margin="0,0,6,0"/><TextBlock Text="Note"/></StackPanel>
+            </Button>
+            <Button x:Name="btnPExport" Padding="9,5" Margin="6,0,0,0" ToolTip="Save this frame, or the In / Out range as a GIF or MP4">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE74E;" FontSize="12" Margin="0,0,6,0"/><TextBlock Text="Export"/><TextBlock Style="{StaticResource Ico}" Text="&#xE70D;" FontSize="9" Margin="6,1,0,0"/></StackPanel>
+              <Button.ContextMenu>
+                <ContextMenu>
+                  <MenuItem x:Name="miExpPng" Header="This frame as PNG (full size)…"/>
+                  <MenuItem x:Name="miExpGif" Header="In / Out range as GIF…"/>
+                  <MenuItem x:Name="miExpMp4" Header="In / Out range as quick MP4…"/>
+                </ContextMenu>
+              </Button.ContextMenu>
+            </Button>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0">
+            <Button x:Name="btnPFirst" Style="{StaticResource GhostIcon}" Content="&#xE892;" ToolTip="First frame (Home)"/>
+            <Button x:Name="btnPBack10" Style="{StaticResource GhostIcon}" Content="&#xEB9E;" ToolTip="Back 10 frames (Shift+Left)"/>
+            <Button x:Name="btnPBack" Style="{StaticResource GhostIcon}" Content="&#xE76B;" ToolTip="Previous frame (Left)"/>
+            <Button x:Name="btnPPlay" Style="{StaticResource Primary}" Padding="16,8" Margin="8,0" ToolTip="Play / pause (Space)">
+              <TextBlock x:Name="icoPPlay" Style="{StaticResource Ico}" Text="&#xE768;" FontSize="14"/>
+            </Button>
+            <Button x:Name="btnPFwd" Style="{StaticResource GhostIcon}" Content="&#xE76C;" ToolTip="Next frame (Right)"/>
+            <Button x:Name="btnPFwd10" Style="{StaticResource GhostIcon}" Content="&#xEB9D;" ToolTip="Forward 10 frames (Shift+Right)"/>
+            <Button x:Name="btnPLast" Style="{StaticResource GhostIcon}" Content="&#xE893;" ToolTip="Last frame (End)"/>
+            <TextBox x:Name="txtPFrame" Width="66" Margin="10,0,0,0" TextAlignment="Center" FontFamily="{StaticResource Mono}"/>
+            <TextBlock x:Name="txtPTotal" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="8,0,0,0" FontFamily="{StaticResource Mono}" FontSize="12"/>
+          </StackPanel>
+          <TextBlock x:Name="txtRange" Foreground="{DynamicResource Muted}" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,0,0"/>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+            <Button x:Name="btnPAudio" Padding="10,5" ToolTip="Pick a sound file to line up with the frames">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE8D6;" FontSize="12" Margin="0,0,6,0"/><TextBlock x:Name="txtPAudioBtn" Text="Add audio" MaxWidth="120" TextTrimming="CharacterEllipsis"/></StackPanel>
+            </Button>
+            <StackPanel x:Name="pnlAudioOffset" Orientation="Horizontal" Margin="8,0,0,0">
+              <Button x:Name="btnAudM10" Style="{StaticResource GhostIcon}" Content="&#xEB9E;" ToolTip="Move the sound 10 frames earlier"/>
+              <Button x:Name="btnAudM1" Style="{StaticResource GhostIcon}" Content="&#xE76B;" ToolTip="Move the sound 1 frame earlier"/>
+              <TextBox x:Name="txtAudOffset" Width="58" TextAlignment="Center" FontFamily="{StaticResource Mono}" ToolTip="Frame (relative to the first frame) where the sound starts. Drag the waveform or use the arrows."/>
+              <Button x:Name="btnAudP1" Style="{StaticResource GhostIcon}" Content="&#xE76C;" ToolTip="Move the sound 1 frame later"/>
+              <Button x:Name="btnAudP10" Style="{StaticResource GhostIcon}" Content="&#xEB9D;" ToolTip="Move the sound 10 frames later"/>
+              <CheckBox x:Name="chkPMute" Content="Mute" Margin="8,0,0,0" VerticalAlignment="Center"/>
+              <Button x:Name="btnPAudioRemove" Style="{StaticResource GhostIcon}" Content="&#xE74D;" ToolTip="Remove the sound from this sequence"/>
+            </StackPanel>
+          </StackPanel>
+        </WrapPanel>
+      </Border>
+    </Grid>
+
+    <Border x:Name="playerDropHint" Grid.Row="1" Margin="18" Visibility="Collapsed" CornerRadius="12" BorderBrush="{DynamicResource AccentHi}" BorderThickness="2" Background="{DynamicResource DropBg}" IsHitTestVisible="False">
+      <TextBlock Text="Release to queue all sequences and preview the first" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+
+    <!-- ===================== SETTINGS PAGE ===================== -->
+    <Grid x:Name="pageSettings" Grid.Row="1" Visibility="Collapsed">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="236"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource LineSoft}" BorderThickness="0,0,1,0">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="14,20,14,14">
+          <TextBlock Text="SETTINGS" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Faint}" Margin="12,0,0,10"/>
+          <RadioButton x:Name="navSetGeneral" Style="{StaticResource SubNav}" GroupName="setnav" IsChecked="True" Tag="setGeneral">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE74E;" Width="26" FontSize="13"/><TextBlock Text="Saving videos"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="navSetAppearance" Style="{StaticResource SubNav}" GroupName="setnav" Tag="setAppearance">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE790;" Width="26" FontSize="13"/><TextBlock Text="Appearance"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="navSetPerformance" Style="{StaticResource SubNav}" GroupName="setnav" Tag="setPerformance">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE9D9;" Width="26" FontSize="13"/><TextBlock Text="Performance"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="navSetPlayer" Style="{StaticResource SubNav}" GroupName="setnav" Tag="setPlayer">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE714;" Width="26" FontSize="13"/><TextBlock Text="Player"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="navSetShortcuts" Style="{StaticResource SubNav}" GroupName="setnav" Tag="setShortcuts">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE765;" Width="26" FontSize="13"/><TextBlock Text="Keyboard shortcuts"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="navSetScan" Style="{StaticResource SubNav}" GroupName="setnav" Tag="setScan">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE721;" Width="26" FontSize="13"/><TextBlock Text="Finding sequences"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="navSetWatch" Style="{StaticResource SubNav}" GroupName="setnav" Tag="setWatch">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE7B3;" Width="26" FontSize="13"/><TextBlock Text="Watch folder"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="navSetLogs" Style="{StaticResource SubNav}" GroupName="setnav" Tag="setLogs">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE9F9;" Width="26" FontSize="13"/><TextBlock Text="Log files"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="navSetSystem" Style="{StaticResource SubNav}" GroupName="setnav" Tag="setSystem">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE7F8;" Width="26" FontSize="13"/><TextBlock Text="FFmpeg &amp; system"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="navGuide" Style="{StaticResource SubNav}" GroupName="setnav" Tag="pageGuide">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE82D;" Width="26" FontSize="13"/><TextBlock Text="Guide"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="navLog" Style="{StaticResource SubNav}" GroupName="setnav" Tag="pageLog">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE9D9;" Width="26" FontSize="13"/><TextBlock Text="Activity"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="navSetChanges" Style="{StaticResource SubNav}" GroupName="setnav" Tag="setChanges">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE81C;" Width="26" FontSize="13"/><TextBlock Text="Changelog"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="navSetAbout" Style="{StaticResource SubNav}" GroupName="setnav" Tag="setAbout">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE946;" Width="26" FontSize="13"/><TextBlock Text="About"/></StackPanel>
+          </RadioButton>
+        </StackPanel>
+        </ScrollViewer>
+      </Border>
+      <ScrollViewer x:Name="svSettings" Grid.Column="1" VerticalScrollBarVisibility="Auto">
+        <Grid Margin="34,26,34,30" MaxWidth="820">
+
+          <!-- SAVING VIDEOS -->
+          <StackPanel x:Name="setChanges" Visibility="Collapsed">
+            <TextBlock Text="Changelog" Style="{StaticResource PageTitle}" Margin="0,0,0,16"/>
+            <Border Style="{StaticResource CardBorder}"><StackPanel x:Name="pnlChanges"/></Border>
+          </StackPanel>
+          <StackPanel x:Name="setAbout" Visibility="Collapsed">
+            <TextBlock Text="About" Style="{StaticResource PageTitle}" Margin="0,0,0,16"/>
+            <Border Style="{StaticResource CardBorder}">
+              <DockPanel>
+                <Image Source="{DynamicResource Logo}" Width="58" Height="58" Margin="0,0,16,0"/>
+                <Button DockPanel.Dock="Right" x:Name="btnCoffee" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Padding="0" AutomationProperties.Name="Buy me a coffee" ToolTip="Support Suraj-az on Buy Me a Coffee"/>
+                <StackPanel><TextBlock Text="Cobalt" FontSize="22" FontWeight="SemiBold"/>
+                  <TextBlock Text="by Suraj-az" Foreground="{DynamicResource Muted}"/>
+                  <TextBlock Text="Image sequence compiler" Style="{StaticResource Hint}"/></StackPanel>
+              </DockPanel>
+            </Border>
+            <TextBlock Text="Updates" Style="{StaticResource CardTitle}" Margin="0,20,0,8"/>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,5" Padding="16,10"><DockPanel><Button DockPanel.Dock="Right" x:Name="btnAboutChanges" MinWidth="135" Content="Changelog"/><TextBlock x:Name="txtAboutVersion" Text="Version" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel></Border>
+            <Border Style="{StaticResource CardBorder}" Padding="16,12">
+              <StackPanel>
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" x:Name="btnCheckUpdates" Content="Check for updates" MinWidth="135" Margin="8,0,0,0"/>
+                  <TextBlock x:Name="txtUpdate" Text="Check GitHub for a newer version." TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+                <Button x:Name="btnGetUpdate" Visibility="Collapsed" Style="{StaticResource Primary}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                <CheckBox x:Name="chkCheckUpdates" Content="Check automatically at startup, once a day" Margin="0,12,0,0"/>
+              </StackPanel>
+            </Border>
+            <TextBlock Text="Help" Style="{StaticResource CardTitle}" Margin="0,20,0,8"/>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,5" Padding="16,10"><DockPanel><Button DockPanel.Dock="Right" x:Name="btnAboutGuide" MinWidth="135" Content="Open Guide"/><TextBlock Text="How to use Cobalt" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel></Border>
+            <TextBlock Text="Source code" Style="{StaticResource CardTitle}" Margin="0,20,0,8"/>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,5" Padding="16,10"><DockPanel><Button DockPanel.Dock="Right" x:Name="btnGitHub" Content="Open GitHub" MinWidth="135"/><TextBlock Text="Suraj-az / Cobalt · GPLv3" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel></Border>
+            <TextBlock Text="Troubleshooting" Style="{StaticResource CardTitle}" Margin="0,20,0,8"/>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,5" Padding="16,10"><DockPanel><Button DockPanel.Dock="Right" x:Name="btnAboutDeps" MinWidth="135" Content="Check setup"/><TextBlock Text="Bundled FFmpeg and hardware encoders" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel></Border>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,5" Padding="16,10"><DockPanel><Button DockPanel.Dock="Right" x:Name="btnAboutActivity" MinWidth="135" Content="View activity"/><TextBlock Text="Recent activity" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel></Border>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,5" Padding="16,10"><DockPanel><Button DockPanel.Dock="Right" x:Name="btnAboutLogs" MinWidth="135" Content="Open folder"/><TextBlock Text="Diagnostic logs" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel></Border>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,5" Padding="16,10"><DockPanel><Button DockPanel.Dock="Right" x:Name="btnAboutSettings" MinWidth="135" Content="Open data folder"/><TextBlock Text="Preferences and presets" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel></Border>
+          </StackPanel>
+          <StackPanel x:Name="setGeneral">
+            <TextBlock Text="Saving videos" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Where finished videos go, what they are called, and what happens when the queue is done." Style="{StaticResource PageSub}"/>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+              <StackPanel>
+                <TextBlock Text="Location" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
+                <RadioButton x:Name="rbOutBeside" GroupName="out" Content="Next to the image sequence (in the same folder as the frames)"/>
+                <RadioButton x:Name="rbOutParent" GroupName="out" Content="One folder up (next to the folder that holds the frames)"/>
+                <RadioButton x:Name="rbOutSub" GroupName="out">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="In a sub-folder next to the frames, named" VerticalAlignment="Center"/>
+                    <TextBox x:Name="txtSubName" Width="130" Margin="10,0,0,0" Padding="7,3"/>
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="rbOutFixed" GroupName="out" Content="Always in one folder:"/>
+                <DockPanel Margin="29,0,0,10">
+                  <Button x:Name="btnBrowseFixed" DockPanel.Dock="Right" Style="{StaticResource IconBtn}" Content="&#xE8DA;" ToolTip="Browse"/>
+                  <TextBox x:Name="txtFixedFolder"/>
+                </DockPanel>
+                <CheckBox x:Name="chkMirror" Content="Keep the same sub-folder structure as the renders" Margin="29,0,0,4"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+              <StackPanel>
+                <TextBlock Text="File name" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
+                <StackPanel Style="{StaticResource FieldRow}">
+                  <TextBlock Text="Name template" Style="{StaticResource Label}"/>
+                  <TextBox x:Name="txtTemplate" FontFamily="{StaticResource Mono}"/>
+                  <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="{}Words in braces are filled in for you: {name} sequence name · {folder} folder name · {res} size · {fps} · {codec} · {date} · {time} · {first} {last} {frames} · {preset}"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource FieldRow}">
+                  <TextBlock Text="If a video with that name already exists" Style="{StaticResource Label}"/>
+                  <ComboBox x:Name="cbCollision"/>
+                </StackPanel>
+                <Border Background="{DynamicResource Field}" CornerRadius="10" Padding="14,10">
+                  <StackPanel>
+                    <TextBlock Text="Example" Style="{StaticResource Label}" Margin="0,0,0,3"/>
+                    <TextBlock x:Name="txtOutPreview" Foreground="{DynamicResource AccentHi}" FontFamily="{StaticResource Mono}" FontSize="11.5" TextWrapping="Wrap"/>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}">
+              <StackPanel>
+                <TextBlock Text="When the queue finishes" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
+                <CheckBox x:Name="chkSound" Content="Play a sound"/>
+                <CheckBox x:Name="chkNotify" Content="Show a Windows notification"/>
+                <CheckBox x:Name="chkOpenFolder" Content="Open the folder with the videos"/>
+                <StackPanel Margin="0,4,0,0">
+                  <TextBlock Text="Then" Style="{StaticResource Label}"/>
+                  <ComboBox x:Name="cbPower" Width="300" HorizontalAlignment="Left"/>
+                  <CheckBox x:Name="chkSuccessOnly" Content="Only when every job succeeded without warnings" Margin="0,8,0,0"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- APPEARANCE -->
+          <StackPanel x:Name="setAppearance" Visibility="Collapsed">
+            <TextBlock Text="Appearance" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Pick a theme and accent color. Changes apply instantly." Style="{StaticResource PageSub}"/>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+              <StackPanel>
+                <DockPanel Margin="0,0,0,14">
+                  <Border DockPanel.Dock="Right" Background="{DynamicResource Field}" CornerRadius="9" Padding="3">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton x:Name="rbModeSystem" Style="{StaticResource Seg}" GroupName="tmode" Content="Match Windows"/>
+                      <RadioButton x:Name="rbModeDark" Style="{StaticResource Seg}" GroupName="tmode" Content="Dark"/>
+                      <RadioButton x:Name="rbModeLight" Style="{StaticResource Seg}" GroupName="tmode" Content="Light"/>
+                    </StackPanel>
+                  </Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Mode" Style="{StaticResource CardTitle}" Margin="0"/>
+                    <TextBlock Text="Dark or light, or follow the Windows setting." Style="{StaticResource Hint}"/>
+                  </StackPanel>
+                </DockPanel>
+                <TextBlock Text="Dark theme" Style="{StaticResource Label}" Margin="0,4,0,8"/>
+                <WrapPanel x:Name="pnlDarkThemes"/>
+                <TextBlock Text="Light theme" Style="{StaticResource Label}" Margin="0,8,0,8"/>
+                <WrapPanel x:Name="pnlLightThemes"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+              <StackPanel>
+                <DockPanel>
+                  <Border DockPanel.Dock="Right" Background="{DynamicResource Field}" CornerRadius="9" Padding="3" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton x:Name="rbAnimMax" Style="{StaticResource Seg}" GroupName="anim" Content="Full"/>
+                      <RadioButton x:Name="rbAnimSubtle" Style="{StaticResource Seg}" GroupName="anim" Content="Subtle"/>
+                      <RadioButton x:Name="rbAnimOff" Style="{StaticResource Seg}" GroupName="anim" Content="Off"/>
+                    </StackPanel>
+                  </Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Animations" Style="{StaticResource CardTitle}" Margin="0"/>
+                    <TextBlock Text="Page transitions, smooth scrolling, button and list motion." Style="{StaticResource Hint}"/>
+                  </StackPanel>
+                </DockPanel>
+                <DockPanel x:Name="pnlAnimRestart" Margin="0,12,0,0" Visibility="Collapsed">
+                  <Button x:Name="btnRestart" DockPanel.Dock="Right" Content="Restart now" Padding="12,5"/>
+                  <TextBlock Text="Pages and scrolling changed already. Buttons, switches and lists switch over after a restart." Style="{StaticResource Hint}" Foreground="{DynamicResource Warn}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+              <StackPanel>
+                <TextBlock Text="Accent color" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
+                <WrapPanel x:Name="pnlAccents"/>
+                <DockPanel Margin="0,6,0,0" LastChildFill="False">
+                  <TextBlock Text="Custom color (hex)" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                  <TextBox x:Name="txtAccentCustom" Width="110" FontFamily="{StaticResource Mono}"/>
+                  <Button x:Name="btnAccentCustom" Content="Use" Margin="8,0,0,0"/>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}">
+              <StackPanel>
+                <TextBlock Text="Layout" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
+                <StackPanel Style="{StaticResource FieldRow}">
+                  <TextBlock Text="Interface size" Style="{StaticResource Label}"/>
+                  <ComboBox x:Name="cbScale" Width="220" HorizontalAlignment="Left"/>
+                </StackPanel>
+                <CheckBox x:Name="chkShowCommand" Content="Show the FFmpeg command button for the selected sequence"/>
+                <CheckBox x:Name="chkRecovery" Content="Save a local queue snapshot and offer to restore it at launch"/>
+                <CheckBox x:Name="chkConfirmExit" Content="Ask before closing while videos are encoding"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- PERFORMANCE -->
+          <StackPanel x:Name="setPerformance" Visibility="Collapsed">
+            <TextBlock Text="Performance" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="How hard Cobalt works your PC, and the safety checks it does after each video." Style="{StaticResource PageSub}"/>
+            <Border Style="{StaticResource CardBorder}">
+              <StackPanel>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Videos encoded at the same time" Style="{StaticResource Label}"/><ComboBox x:Name="cbParallel"/></StackPanel>
+                  <StackPanel Grid.Column="2" Style="{StaticResource FieldRow}"><TextBlock Text="Priority" Style="{StaticResource Label}"/><ComboBox x:Name="cbPriority"/></StackPanel>
+                </Grid>
+                <StackPanel Style="{StaticResource FieldRow}">
+                  <TextBlock Text="CPU threads per video (0 = automatic)" Style="{StaticResource Label}"/>
+                  <TextBox x:Name="txtThreads" Width="120" HorizontalAlignment="Left"/>
+                </StackPanel>
+                <CheckBox x:Name="chkVerify" Content="Check every finished video (frame count)"/>
+                <CheckBox x:Name="chkDeleteIncomplete" Content="Delete unfinished files if a video fails or is stopped"/>
+                <StackPanel Style="{StaticResource FieldRow}">
+                  <TextBlock Text="Stop a stalled job after this many seconds (0 = warn only)" Style="{StaticResource Label}"/>
+                  <TextBox x:Name="txtStallSeconds" Width="120" HorizontalAlignment="Left"/>
+                </StackPanel>
+                <CheckBox x:Name="chkKeepAwake" Content="Keep the PC awake while encoding"/>
+                <CheckBox x:Name="chkPrebuild" Content="Prepare Player previews in the background as soon as sequences are added"/>
+                <CheckBox x:Name="chkEstimate" Content="Estimate size and time with a short test encode per sequence"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- PLAYER -->
+          <StackPanel x:Name="setPlayer" Visibility="Collapsed">
+            <TextBlock Text="Player" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Previews, playback and the extra viewing tools." Style="{StaticResource PageSub}"/>
+            <Border Style="{StaticResource CardBorder}">
+              <StackPanel>
+                <TextBlock Text="Multi-layer EXR" Style="{StaticResource CardTitle}" Margin="0,0,0,10"/>
+                <CheckBox x:Name="chkExrLayers" Content="Let me pick which pass (AOV) of a multi-layer EXR to view"/>
+                <TextBlock Style="{StaticResource Hint}" Margin="29,2,0,0" TextWrapping="Wrap" Text="Experimental, so it is off by default. When it is on and an EXR sequence holds several layers (diffuse, specular, depth…), a pass menu appears in the Player's view tools. Cobalt makes a separate preview for each pass you look at. Compiling always uses the main image."/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- SHORTCUTS -->
+          <StackPanel x:Name="setShortcuts" Visibility="Collapsed">
+            <TextBlock Text="Keyboard shortcuts" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Click a shortcut and press the keys you want instead. Esc cancels, Backspace leaves it empty. Player shortcuts only work on the Player page and Queue ones on the Queue page, so the same key can do different things there." Style="{StaticResource PageSub}" TextWrapping="Wrap"/>
+            <DockPanel Margin="0,0,0,12">
+              <Button x:Name="btnHotkeysReset" DockPanel.Dock="Right" Content="Reset all" Padding="12,6" Margin="10,0,0,0"/>
+              <TextBox x:Name="txtHotkeyFilter" ToolTip="Search for an action or a key"/>
+            </DockPanel>
+            <Border Style="{StaticResource CardBorder}">
+              <StackPanel x:Name="pnlHotkeys" Margin="0,-12,0,0"/>
+            </Border>
+          </StackPanel>
+
+          <!-- SCANNING -->
+          <StackPanel x:Name="setScan" Visibility="Collapsed">
+            <TextBlock Text="Finding sequences" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="How Cobalt looks for image sequences when you add a folder." Style="{StaticResource PageSub}"/>
+            <Border Style="{StaticResource CardBorder}">
+              <StackPanel>
+                <CheckBox x:Name="chkRecursive" Content="Look inside sub-folders too"/>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="How many folders deep" Style="{StaticResource Label}"/><TextBox x:Name="txtMaxDepth"/></StackPanel>
+                  <StackPanel Grid.Column="2" Style="{StaticResource FieldRow}"><TextBlock Text="Minimum frames to count as a sequence" Style="{StaticResource Label}"/><TextBox x:Name="txtMinFrames"/></StackPanel>
+                </Grid>
+                <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Image file types" Style="{StaticResource Label}"/><TextBox x:Name="txtExtensions"/></StackPanel>
+                <CheckBox x:Name="chkIgnoreSpecial" Content="Skip folders starting with . _ or $ (and the output sub-folder)"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- WATCH -->
+          <StackPanel x:Name="setWatch" Visibility="Collapsed">
+            <TextBlock Text="Watch folder" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Point this at the folder your render farm downloads into. New sequences are added to the queue once their frames stop changing." Style="{StaticResource PageSub}"/>
+            <Border Style="{StaticResource CardBorder}">
+              <StackPanel>
+                <CheckBox x:Name="chkWatch" Content="Watch a folder for new sequences"/>
+                <StackPanel Style="{StaticResource FieldRow}">
+                  <TextBlock Text="Folder to watch (sub-folders included)" Style="{StaticResource Label}"/>
+                  <DockPanel>
+                    <Button x:Name="btnBrowseWatch" DockPanel.Dock="Right" Style="{StaticResource IconBtn}" Content="&#xE8DA;" ToolTip="Browse"/>
+                    <TextBox x:Name="txtWatchFolder"/>
+                  </DockPanel>
+                </StackPanel>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Check every (seconds)" Style="{StaticResource Label}"/><TextBox x:Name="txtWatchInterval"/></StackPanel>
+                  <StackPanel Grid.Column="2" Style="{StaticResource FieldRow}"><TextBlock Text="Wait until unchanged for (seconds)" Style="{StaticResource Label}"/><TextBox x:Name="txtWatchStable"/></StackPanel>
+                </Grid>
+                <CheckBox x:Name="chkWatchAutoStart" Content="Start compiling automatically"/>
+                <CheckBox x:Name="chkWatchSkip" Content="Skip sequences that already have a video"/>
+                <TextBlock x:Name="txtWatchStatus" Style="{StaticResource Hint}"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- LOGS -->
+          <StackPanel x:Name="setLogs" Visibility="Collapsed">
+            <TextBlock Text="Log files" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="A log records everything about each compile: source frames, every setting, the exact FFmpeg command, speed, size and the result." Style="{StaticResource PageSub}"/>
+            <Border Style="{StaticResource CardBorder}">
+              <StackPanel>
+                <CheckBox x:Name="chkLogEnabled" Content="Write log files"/>
+                <StackPanel x:Name="pnlLogOpts">
+                  <StackPanel Style="{StaticResource FieldRow}">
+                    <TextBlock Text="Log folder (leave blank for Documents › Cobalt › Logs)" Style="{StaticResource Label}"/>
+                    <DockPanel>
+                      <Button x:Name="btnOpenLogDir" DockPanel.Dock="Right" Style="{StaticResource IconBtn}" Content="&#xE838;" ToolTip="Open log folder"/>
+                      <Button x:Name="btnBrowseLog" DockPanel.Dock="Right" Style="{StaticResource IconBtn}" Content="&#xE8DA;" ToolTip="Browse"/>
+                      <TextBox x:Name="txtLogFolder"/>
+                    </DockPanel>
+                  </StackPanel>
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <StackPanel Style="{StaticResource FieldRow}"><TextBlock Text="Files" Style="{StaticResource Label}"/><ComboBox x:Name="cbLogMode"/></StackPanel>
+                    <StackPanel Grid.Column="2" Style="{StaticResource FieldRow}"><TextBlock Text="FFmpeg detail" Style="{StaticResource Label}"/><ComboBox x:Name="cbFFLevel"/></StackPanel>
+                  </Grid>
+                  <CheckBox x:Name="chkLogFFmpeg" Content="Include FFmpeg's own output"/>
+                  <CheckBox x:Name="chkLogBeside" Content="Also save a copy next to each video"/>
+                  <StackPanel>
+                    <TextBlock Text="Delete logs older than (days, 0 = keep forever)" Style="{StaticResource Label}"/>
+                    <TextBox x:Name="txtLogRetention" Width="120" HorizontalAlignment="Left"/>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- SYSTEM -->
+          <StackPanel x:Name="setSystem" Visibility="Collapsed">
+            <TextBlock Text="FFmpeg &amp; system" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Cobalt uses its own copies of FFmpeg and FFprobe." Style="{StaticResource PageSub}"/>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+              <StackPanel>
+                <DockPanel Margin="0,0,0,10">
+                  <Button x:Name="btnRecheck" DockPanel.Dock="Right" Padding="11,6">
+                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE72C;" FontSize="12" Margin="0,0,7,0"/><TextBlock Text="Check again"/></StackPanel>
+                  </Button>
+                  <TextBlock Text="Status" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0"/>
+                </DockPanel>
+                <StackPanel x:Name="pnlDepsList" Margin="0,0,0,10"/>
+                <TextBlock Text="FFmpeg in use" Style="{StaticResource Label}"/>
+                <TextBox x:Name="txtFFPath" IsReadOnly="True" Margin="0,0,0,12" FontFamily="{StaticResource Mono}" FontSize="11.5"/>
+                <WrapPanel Margin="0,0,0,8">
+                  <Button x:Name="btnOpenBin" Content="Open bin folder" Margin="0,0,8,8"/>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource Hint}" Text="FFmpeg and FFprobe are bundled. Run setup again to repair or update them."/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+              <StackPanel>
+                <TextBlock Text="Installation" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
+                <TextBlock x:Name="txtInstallState" Style="{StaticResource Hint}" Foreground="{DynamicResource Muted}" Margin="0,0,0,12"/>
+                <WrapPanel>
+                  <Button x:Name="btnUninstall" Content="Uninstall…" Margin="0,0,8,8"/>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource Hint}" Text="Your settings, saved presets and frame notes stay in your Windows account."/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+              <StackPanel>
+                <TextBlock Text="Player cache" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
+                <TextBlock Text="Preview drive or folder (applies after restart)" Style="{StaticResource Label}"/>
+                <DockPanel Margin="0,0,0,10">
+                  <Button x:Name="btnCacheFolder" DockPanel.Dock="Right" Content="Browse" Margin="8,0,0,0"/>
+                  <TextBox x:Name="txtCacheFolder"/>
+                </DockPanel>
+                <TextBlock Text="Review .cube LUT for new player previews only" Style="{StaticResource Label}"/>
+                <DockPanel Margin="0,0,0,8"><Button DockPanel.Dock="Right" x:Name="btnReviewLut" Content="Browse" Margin="6,0,0,0"/><TextBox x:Name="txtReviewLut"/></DockPanel>
+                <TextBlock Text="Decoded frame memory in MiB (32–4096, shared during comparison)" Style="{StaticResource Label}"/>
+                <TextBox x:Name="txtPlayerMemory" Width="120" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+                <TextBlock Text="Completed previews in GB (0 = unlimited)" Style="{StaticResource Label}"/>
+                <TextBox x:Name="txtCacheGB" Width="120" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+                <TextBlock x:Name="txtCacheInfo" Style="{StaticResource Hint}" Foreground="{DynamicResource Muted}" Margin="0,0,0,10"/>
+                <WrapPanel>
+                  <Button x:Name="btnClearCache" Content="Clear unused previews" Margin="0,0,8,0"/>
+                  <Button x:Name="btnOpenCache" Content="Open cache folder"/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}">
+              <StackPanel>
+                <TextBlock Text="Windows" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
+                <CheckBox x:Name="chkStartup" Content="Start with Windows"/>
+                <CheckBox x:Name="chkBackground" Content="Keep running in the notification area when closed"/>
+                <CheckBox x:Name="chkContextMenu" Content="Add Cobalt scan commands to File Explorer"/>
+                <TextBlock Style="{StaticResource Hint}" Text="Right-click a file, folder or empty space inside a folder. On Windows 11, look under Show more options. Scanning adds sequences to the queue." Margin="0,0,0,10"/>
+                <WrapPanel Margin="0,2,0,0">
+                  <Button x:Name="btnDesktopShortcut" Content="Create desktop shortcut" Margin="0,0,8,8"/>
+                  <Button x:Name="btnStartShortcut" Content="Add to Start menu" Margin="0,0,8,8"/>
+                  <Button x:Name="btnOpenAppFolder" Content="Open Cobalt folder" Margin="0,0,8,8"/>
+                  <Button x:Name="btnResetSettings" Content="Reset all settings" Margin="0,0,8,8"/>
+                </WrapPanel>
+                <TextBlock x:Name="txtAppPaths" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+    <!-- ===================== GUIDE PAGE ===================== -->
+    <Grid x:Name="pageGuide" Grid.Column="1" Visibility="Collapsed">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <DockPanel Margin="34,22,34,14" MaxWidth="940">
+          <Button x:Name="btnClearGuide" DockPanel.Dock="Right" Content="Clear" Margin="8,0,0,0" Visibility="Collapsed"/>
+          <Grid DockPanel.Dock="Right" Width="250" VerticalAlignment="Center">
+            <TextBox x:Name="txtGuideSearch" Padding="34,7,10,7" AutomationProperties.Name="Search the guide"/>
+            <TextBlock Style="{StaticResource Ico}" Text="&#xE721;" FontSize="12" Foreground="{DynamicResource Faint}" Margin="13,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False"/>
+            <TextBlock x:Name="txtGuidePlaceholder" Text="Search the guide…" Foreground="{DynamicResource Faint}" FontSize="12.5" Margin="35,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+          </Grid>
+          <TextBlock Text="Guide" Style="{StaticResource PageTitle}"/>
+        </DockPanel>
+      <ScrollViewer x:Name="svGuide" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="34,0,34,34" MaxWidth="940">
+          <TextBlock x:Name="txtGuideResults" Style="{StaticResource PageSub}"/>
+          <StackPanel x:Name="pnlGuideIntro">
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+              <StackPanel>
+                <TextBlock Text="Getting started" Style="{StaticResource CardTitle}" Margin="0,0,0,14"/>
+                <UniformGrid Columns="3">
+                  <StackPanel Margin="0,0,16,0">
+                    <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource AccentSoft}" HorizontalAlignment="Left"><TextBlock Text="1" FontWeight="Bold" Foreground="{DynamicResource NavSelText}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                    <TextBlock Text="Add your renders" FontWeight="SemiBold" Margin="0,10,0,4"/>
+                    <TextBlock Style="{StaticResource Hint}" Foreground="{DynamicResource Muted}" Text="Drop a folder onto Queue or click the drop area to choose folders or frames. Enable Include subfolders to scan nested folders."/>
+                  </StackPanel>
+                  <StackPanel Margin="0,0,16,0">
+                    <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource AccentSoft}" HorizontalAlignment="Left"><TextBlock Text="2" FontWeight="Bold" Foreground="{DynamicResource NavSelText}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                    <TextBlock Text="Pick a preset" FontWeight="SemiBold" Margin="0,10,0,4"/>
+                    <TextBlock Style="{StaticResource Hint}" Foreground="{DynamicResource Muted}" Text="Fast MP4 selects a compatible encoder. Set your frame rate or choose a saved preset."/>
+                  </StackPanel>
+                  <StackPanel>
+                    <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource AccentSoft}" HorizontalAlignment="Left"><TextBlock Text="3" FontWeight="Bold" Foreground="{DynamicResource NavSelText}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                    <TextBlock Text="Start the queue" FontWeight="SemiBold" Margin="0,10,0,4"/>
+                    <TextBlock Style="{StaticResource Hint}" Foreground="{DynamicResource Muted}" Text="Check Save videos to and the enabled sequences, then press Start queue. Filtering the list does not skip hidden jobs."/>
+                  </StackPanel>
+                </UniformGrid>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,22">
+              <StackPanel>
+                <TextBlock Text="Quick setup" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
+                <Grid x:Name="gridPick"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <StackPanel x:Name="pnlGuide"/>
+          <TextBlock x:Name="txtGuideEmpty" Text="Try fewer words or clear the search to see the full guide." Foreground="{DynamicResource Muted}" Margin="0,10,0,0" Visibility="Collapsed"/>
+
+          <Border x:Name="cardAbout" Style="{StaticResource CardBorder}" Margin="0,8,0,0" Padding="26,24">
+            <StackPanel>
+              <TextBlock Text="Default keyboard shortcuts" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
+              <TextBlock Foreground="{DynamicResource Muted}" LineHeight="21" TextWrapping="Wrap">
+                <Run Text="Ctrl+O  add folders     Ctrl+Shift+O  add frames     Ctrl+Enter  start queue"/><LineBreak/>
+                <Run Text="Delete  remove selected     Ctrl+A  select all     F5  check FFmpeg again"/>
+              </TextBlock>
+              <TextBlock Text="Command line" Style="{StaticResource CardTitle}" Margin="0,22,0,8"/>
+              <TextBox IsReadOnly="True" FontFamily="{StaticResource Mono}" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource CodeText}"
+                       Text="Cobalt.exe &quot;D:\Renders\Shot010&quot; [-AutoStart]&#x0a;Cobalt.exe -Cli -Path &quot;D:\Renders&quot; -Recurse&#x0a;    [-Preset &quot;Fast MP4&quot;] [-OutDir &quot;D:\Out&quot;]"/>
+              <TextBlock Style="{StaticResource Hint}" Margin="0,18,0,0" Foreground="{DynamicResource Muted}"
+                         Text="FFmpeg and FFprobe are included with Cobalt. See the FFmpeg license in the installed bin folder."/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+
+    <!-- ===================== LOG PAGE ===================== -->
+    <Grid x:Name="pageLog" Grid.Column="1" Visibility="Collapsed" Margin="18,16,18,18">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <StackPanel Margin="0,0,0,8">
+        <DockPanel Margin="0,0,0,8">
+        <TextBlock Text="Activity" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <TextBlock x:Name="txtLogInfo" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Foreground="{DynamicResource Muted}" FontSize="12" VerticalAlignment="Center" Margin="14,0,0,0"/>
+        </DockPanel>
+        <WrapPanel>
+          <Button x:Name="btnLogClear" Content="Clear view" Margin="0,0,8,6"/>
+          <Button x:Name="btnSafeReport" Content="Save diagnostics" Margin="0,0,8,6"/>
+          <Button x:Name="btnLogCopy" Content="Copy" Margin="0,0,8,6"/>
+          <Button x:Name="btnLogOpenLast" Content="Open latest log file" Margin="0,0,8,6"/>
+          <Button x:Name="btnLogOpenDir" Content="Open log folder" Margin="0,0,8,6"/>
+          <CheckBox x:Name="chkAutoScroll" Content="Auto-scroll" Margin="0,0,0,6" VerticalAlignment="Center" IsChecked="True"/>
+        </WrapPanel>
+      </StackPanel>
+      <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="6">
+        <TextBox x:Name="txtLog" IsReadOnly="True" BorderThickness="0" Background="Transparent" FontFamily="{StaticResource Mono}" FontSize="11.5"
+                 Foreground="{DynamicResource LogText}" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" VerticalContentAlignment="Top" AcceptsReturn="True"/>
+      </Border>
+    </Grid>
+
+    </Grid>
+    <!-- ===================== STARTUP / DEPENDENCY OVERLAY ===================== -->
+    <Grid x:Name="gridOverlay" Grid.RowSpan="2" Background="{DynamicResource Overlay}" Panel.ZIndex="50">
+      <Border Width="560" Style="{StaticResource CardBorder}" Padding="30,28" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="0" Opacity="0.35" Color="#000000"/></Border.Effect>
+        <StackPanel>
+          <StackPanel Orientation="Horizontal">
+            <Image Source="{DynamicResource Logo}" Width="44" Height="44"/>
+            <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+              <TextBlock x:Name="txtSetupTitle" Text="Getting Cobalt ready" FontSize="19" FontWeight="SemiBold"/>
+              <TextBlock Text="Checking everything Cobalt needs before it starts" Foreground="{DynamicResource Muted}" FontSize="12"/>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel x:Name="pnlChecks" Margin="0,22,0,6"/>
+          <ProgressBar x:Name="pbSetup" Maximum="100" Value="0" Margin="0,10,0,8"/>
+          <TextBlock x:Name="txtSetupStatus" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"/>
+          <WrapPanel x:Name="pnlSetupButtons" Margin="0,18,0,0" Visibility="Collapsed">
+            <Button x:Name="btnSetupRetry" Content="Retry" Margin="0,0,8,8"/>
+            <Button x:Name="btnSetupQuit" Content="Quit" Margin="0,0,8,8"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- toast -->
+    <Border x:Name="toast" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,110" Background="{DynamicResource ToastBg}" BorderBrush="{DynamicResource ToastLine}" BorderThickness="1"
+            CornerRadius="12" Padding="16,10" Visibility="Collapsed" Panel.ZIndex="40" IsHitTestVisible="False">
+      <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.4" Color="#000000"/></Border.Effect>
+      <StackPanel Orientation="Horizontal">
+        <TextBlock x:Name="txtToast" Foreground="{DynamicResource Text}" FontSize="12.5" VerticalAlignment="Center"/>
+        <Button x:Name="btnToastAction" Visibility="Collapsed" Margin="14,-5,-8,-5" Padding="12,4" FontWeight="SemiBold"/>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>
