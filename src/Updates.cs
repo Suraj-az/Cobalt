@@ -12,7 +12,9 @@ namespace Cobalt
 {
     internal sealed class Release
     {
-        internal const string Project = "https://github.com/Suraj-az/Cobalt";
+        const string Repository = "Suraj-az/Cobalt";
+        internal const string Project = "https://github.com/" + Repository;
+        const string NoticeUrl = "https://raw.githubusercontent.com/" + Repository + "/main/.github/cobalt-update.txt";
         const string PublicKey = "<RSAKeyValue><Modulus>zCc06UVJrcV1yADdLSZBjdTVFCIOp9cQknsUxE5Jtp/4OlzlO2xO5B0GUsZkmTrG2dNGnRacQSZfMGwSilCXomBLx3tGk4rWQ6NXlwaCpc1fMdJtl2qX+1qLlF9qCMb3jpbqe8m7NeKhPkRgAm9ioe6hLo3W8NnOxNfDXDuqDc9J9VtCRvcwxSHZnwyTZHYWw1G8ueqWuw4SFeoaEVvYd9eW1haLJUcQkZ9T6sVKMxO0P6K46oMpJMEg70BSyRua1eWRPqWCZhT1t60fGTVTyO1qH5Xi4MoIbsM7+52LbnvyyFLhoRUkRDmXI4zcqVe6q4p6EIlG+na6TJ915FL+0umMifWpde4M5jgD+mdc1jV3rtiWPZYiDHgWrqpmxm8enGlfLkkScaghWntntIgE3t4ihCC/eMc9BkBL/u/OXattrgS3+YYk9V6X6lIEOosq8dtmEa/I2K1kBq/uizYR7kY8M0aWxI3nMxmZwEokrF2SXtOgbLdSzkg7UJ1FF9tR</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
         internal Version Version;
         internal long Size;
@@ -36,10 +38,10 @@ namespace Cobalt
             return new Release { Version = new Version(m.Groups[1].Value), Size = size, Digest = m.Groups[3].Value };
         }
 
-        static async Task Fetch(string path, Stream output, long limit, CancellationToken token)
+        static async Task Fetch(string url, Stream output, long limit, CancellationToken token)
         {
             using (var client = new HttpClient())
-            using (var response = await client.GetAsync(Project + path, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false))
+            using (var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false))
             {
                 response.EnsureSuccessStatusCode();
                 if (response.RequestMessage.RequestUri.Scheme != "https" || response.Content.Headers.ContentLength > limit)
@@ -59,14 +61,33 @@ namespace Cobalt
             }
         }
 
-        internal static async Task<Release> Latest()
+        static async Task<string> ReadNotice(string url)
         {
             using (var data = new MemoryStream())
-            using (var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15)))
+            using (var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8)))
             {
-                await Fetch("/releases/latest/download/cobalt-update.txt", data, 4096, timeout.Token).ConfigureAwait(false);
-                return Parse(Encoding.ASCII.GetString(data.ToArray()));
+                await Fetch(url, data, 4096, timeout.Token).ConfigureAwait(false);
+                return Encoding.ASCII.GetString(data.ToArray());
             }
+        }
+
+        internal static Task<Release> Latest()
+        {
+            return Lookup(ReadNotice);
+        }
+
+        internal static async Task<Release> Lookup(Func<string, Task<string>> read)
+        {
+            // The transition release also carries the notice for clients on 1.0.0.
+            // Only retry transport failures. Never replace an invalid signed response.
+            string notice;
+            try { notice = await read(NoticeUrl).ConfigureAwait(false); }
+            catch (HttpRequestException) { notice = null; }
+            catch (OperationCanceledException) { notice = null; }
+
+            if (notice == null)
+                notice = await read(Project + "/releases/latest/download/cobalt-update.txt").ConfigureAwait(false);
+            return Parse(notice);
         }
 
         internal bool Matches(Stream stream)
@@ -89,7 +110,7 @@ namespace Cobalt
                 using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None))
                 using (var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(15)))
                 {
-                    await Fetch("/releases/download/v" + Version + "/" + name, stream, Size, timeout.Token).ConfigureAwait(false);
+                    await Fetch(Project + "/releases/download/v" + Version + "/" + name, stream, Size, timeout.Token).ConfigureAwait(false);
                     if (!Matches(stream)) throw new InvalidDataException();
                 }
                 if (File.Exists(file)) File.Replace(temp, file, null);
