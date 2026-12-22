@@ -1,104 +1,144 @@
-<p align="center"><img src="docs/images/cobalt-82b8092f.webp" width="100%" alt="Cobalt playing a 72-frame 3D render with a thumbnail strip and timeline."></p>
+<p align="center"><img src="docs/images/header.webp" width="100%" alt="Cobalt. Turn image sequences into video. Review every frame. Queue every shot."></p>
 
-<p align="center">
-<a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0%2B-blue" alt="GPL 3.0 or later"></a>
-<a href="#install"><img src="https://img.shields.io/badge/platform-Windows-blue" alt="Windows"></a>
-<a href="#build-from-source"><img src="https://img.shields.io/badge/C%23-WPF-blue" alt="C# and WPF"></a>
-<a href="https://github.com/Suraj-az/Cobalt/releases/latest"><img src="https://img.shields.io/github/v/release/Suraj-az/Cobalt?label=release&color=blue" alt="Latest release"></a>
-<a href="https://buymeacoffee.com/suraj.az"><img src="https://img.shields.io/badge/donate-Buy%20Me%20a%20Coffee-ffdd00" alt="Buy Me a Coffee"></a>
-</p>
+<p align="center"><a href="https://github.com/Suraj-az/Cobalt/releases/latest"><img src="docs/images/download.svg" width="280" alt="Download Cobalt for Windows"></a></p>
 
-<p align="center"><a href="#install">Install</a> · <a href="#review-a-shot">Player</a> · <a href="#compile-a-batch">Queue</a> · <a href="docs/guide.md">Guide & shortcuts</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="#support-cobalt">Support</a></p>
+<p align="center">Free for 64-bit Windows 10 and 11. No administrator rights needed.</p>
 
-<table align="center"><tr>
-<td width="245" align="center"><b>Frame by frame</b><br><sub>Review, compare and annotate renders</sub></td>
-<td width="245" align="center"><b>GPU or CPU</b><br><sub>NVENC, Quick Sync, AMF and software</sub></td>
-<td width="245" align="center"><b>Local processing</b><br><sub>Setup adds FFmpeg for you</sub></td>
-</tr></table>
+<p align="center"><a href="#install">Install help</a> · <a href="CHANGELOG.md">What’s new</a> · <a href="docs/guide.md">Guide</a> · <a href="#build-it-yourself">Build it yourself</a> · <a href="#support-cobalt">Support Cobalt</a></p>
 
-# Cobalt
+<p align="center"><img src="docs/images/tile-ready.svg" width="33.33%" alt="Ready to go. FFmpeg is built in. Works offline."><img src="docs/images/tile-fast.svg" width="33.33%" alt="Fast. Encodes on NVIDIA, Intel and AMD, or any CPU."><img src="docs/images/tile-local.svg" width="33.33%" alt="Local. Your renders never leave your PC."></p>
 
-Drop a single numbered frame into **Player** to see the whole shot. Drop a folder of renders to queue every sequence and preview the first. Compare revisions, line up audio and turn a batch of shots into videos without leaving the app.
+<p align="center"><img src="docs/images/review.webp" width="100%" alt="Review every frame. The Player shows a lighthouse render with a frame grid, a filmstrip and a sound lane."></p>
+
+<details>
+<summary>Everything in the Player</summary>
+<br>
+
+<table>
+<tr><th width="50%" align="left">Play</th><th width="50%" align="left">Inspect</th></tr>
+<tr><td valign="top"><ul><li>Play while the preview is still being made</li><li>Shuttle with J, K and L, at up to 4× in both directions</li><li>Slow down or speed up, from 0.25× to 2×</li><li>See every frame in a grid, or scroll the filmstrip</li><li>Set In and Out to compile only that part</li></ul></td><td valign="top"><ul><li>Zoom to the pixel and pan</li><li>Magnify a point and read its colour values</li><li>Show red, green, blue, alpha or brightness alone</li><li>Switch from the fast preview to the original file</li><li>Missing frames are marked red</li></ul></td></tr>
+</table>
+</details>
+
+<p align="center"><img src="docs/images/compare.webp" width="100%" alt="Compare versions. A white line wipes between a grey clay render and the finished lighthouse shot."></p>
+
+<details>
+<summary>Everything for comparing</summary>
+<br>
+
+- **Wipe** by dragging the line, or see both versions **side by side**.
+- **Difference** shows what changed on a paused frame.
+- Frames are matched by their number. Zoom, pan and channels apply to both.
+- Right-click a shot in the queue to compare it with its newest other version.
+</details>
+
+<p align="center"><img src="docs/images/queue.webp" width="100%" alt="Queue the whole project. Five shots in the queue, two finished and the third in progress, beside the video settings."></p>
+
+<details>
+<summary>Everything in the queue</summary>
+<br>
+
+<table>
+<tr><th width="50%" align="left">Find and check</th><th width="50%" align="left">Compile</th></tr>
+<tr><td valign="top"><ul><li>Drop a folder and Cobalt finds every sequence in it</li><li>Scan a folder from its right-click menu in File Explorer</li><li>Find gaps, damaged frames and renders that are still downloading</li><li>Select only the latest version of each shot</li><li>Search, reorder and undo</li></ul></td><td valign="top"><ul><li>Fast MP4 picks the best encoder your PC has</li><li>Save your own presets, or pin settings to one shot</li><li>Make several videos from one sequence</li><li>Schedule jobs and run several at once</li><li>Check each finished video automatically</li></ul></td></tr>
+</table>
+</details>
+
+<p align="center"><img src="docs/images/notes.webp" width="50%" alt="Notes. Comments pinned to frames of the lighthouse shot."><img src="docs/images/sound.webp" width="50%" alt="Sound. A waveform under the frames."></p>
+
+<p align="center"><img src="docs/images/exr.webp" width="50%" alt="EXR passes. The albedo pass of the lighthouse shot."><img src="docs/images/watch.webp" width="50%" alt="Watch folder. New renders are found and compiled by themselves."></p>
+
+<details>
+<summary>More about notes, sound, EXR and automation</summary>
+<br>
+
+- **Notes.** Pin a comment to a frame or to a spot in the picture. Export them as an illustrated web page, a CSV, or markers for Premiere Pro.
+- **Sound.** Drag the waveform, or nudge it by 1 or 10 frames. The video uses exactly that position.
+- **Quick shares.** Save the current frame as a PNG, or the In and Out range as a GIF or a short MP4 with sound.
+- **EXR passes.** View the layers inside multi-layer EXR files. Switch this on in Settings → Player. EXR files split into several parts, such as Blender 5.3’s multilayer files, don’t open yet.
+- **Watch folder.** Cobalt adds renders once they stop changing. It can compile them too, or wait for you.
+- **Command line.** Compile without opening the window. See the [examples](docs/guide.md#command-line-headless).
+</details>
+
+<p align="center"><img src="docs/images/formats.svg" width="100%" alt="Frames in: EXR, PNG, TIFF, DPX, JPEG, TGA, BMP and WebP. Video out: H.264, HEVC, AV1, VP9, ProRes, DNxHR, PNG in MOV and GIF."></p>
+
+<details>
+<summary>Every format and video setting</summary>
+<br>
+
+| | Choices |
+| --- | --- |
+| **Frames in** | `exr` `png` `tif` `tiff` `dpx` `jpg` `jpeg` `tga` `bmp` `webp` |
+| **For sharing** | H.264, H.265 (HEVC), AV1, VP9, animated GIF |
+| **For editing** | ProRes 422 Proxy to 4444 XQ, DNxHR LB to 444, lossless PNG in MOV |
+| **Files** | MP4, MOV, MKV, WebM, MXF, GIF |
+| **Graphics cards** | NVIDIA NVENC, Intel Quick Sync and AMD AMF, where the card supports the format |
+| **Quality** | Constant quality or bitrate, two-pass, speed, profile, bit depth, colour detail |
+| **Picture** | Size, crop or fit, colour space and range, LUT, transparency, background, opening slate, burn-in text |
+| **Time** | Frame rate and conversion, missing frames, fades, holds on the first and last frame |
+| **Files and folders** | Save location, name pattern, what to do when a file exists |
+| **Experts** | Extra FFmpeg filters and arguments, and the full command before you start |
+</details>
+
+<p align="center"><img src="docs/images/keys.svg" width="100%" alt="J, K and L shuttle. Space plays. I and O set In and Out. N adds a note. W changes the compare view. Z is the loupe."></p>
+
+<details>
+<summary>Make it yours</summary>
+<br>
+
+- **Your keys.** Change any shortcut in Settings. The [guide](docs/guide.md) lists the standard ones.
+- **Your colours.** 8 dark and 4 light themes, with any accent colour. Cobalt can follow Windows between light and dark.
+- **Your size.** Make the whole interface larger or smaller, and turn animations down or off.
+- **Help inside.** Press `F1` and search the built-in guide.
+</details>
 
 ## Install
 
-1. Download **CobaltSetup** from the [latest release](https://github.com/Suraj-az/Cobalt/releases/latest) and run it on 64-bit Windows 10 or 11 with .NET Framework 4.8.
-2. Press **Install**. FFmpeg is included, so there is nothing else to download. Then choose the shortcuts you want. Start menu and Explorer scans are selected by default. Desktop, launch at sign-in and background mode are optional.
-3. Open Cobalt, add a folder, set the render frame rate, and choose **Fast MP4**. Check the save location and press **Start queue**.
+Download **CobaltSetup** from the [latest release](https://github.com/Suraj-az/Cobalt/releases/latest) and run it. Then drop a folder of frames on Cobalt and press **Start queue**. Cobalt tells you when there’s an update.
 
-Setup installs for your Windows account. The installer has no Authenticode publisher signature, so Windows may display a warning. Compare the SHA-256 hash with the release notes before running a download. If a security tool flags a file, leave it blocked and [report it privately](SECURITY.md).
+<details>
+<summary>Windows says “Windows protected your PC”?</summary>
+<br>
 
-<details><summary>Verify the installer in PowerShell</summary>
+Cobalt does not yet have an Authenticode publisher signature. Download Setup from this project's GitHub releases and check the published hash. If antivirus reports a threat, leave the file blocked and report the detection privately through [Security](SECURITY.md).
 
-Run this in your download folder, substituting your release number.
+Every release lists the SHA-256 checksum of its setup. To compare it with your download, run this in PowerShell:
 
 ```powershell
-Get-FileHash .\CobaltSetup-1.1.0.exe -Algorithm SHA256
+Get-FileHash .\CobaltSetup-*.exe
 ```
 </details>
 
-**Updates** are in Settings → About. Cobalt asks GitHub for the latest version once a day unless you turn this off. **Update now** downloads and verifies the installer, and **Install now** closes Cobalt and opens it. Your renders stay on your computer.
+## Build it yourself
 
-## Review a shot
-
-<img src="docs/images/player.webp" width="100%" alt="Player in dark mode with the frame grid, source image, filmstrip and audio lane">
-
-| Task | How |
-| --- | --- |
-| Scrub a long sequence | Start with Proxy and play while the cache fills. Switch to Original for closer inspection. |
-| Check timing | Press Space, step with ← and →, or shuttle with J, K and L. Set In and Out with I and O. |
-| Compare revisions | Choose a second shot. Use a wipe, side-by-side view or paused frame difference. |
-| Inspect pixels | Zoom, pan, magnify a point, isolate RGB, alpha or luminance, or enable experimental multilayer EXR passes. |
-| Mark changes | Press N for a frame note or Shift-click to pin a location. Export illustrated HTML, CSV or XML markers. |
-| Add sound | Drag the waveform or nudge it by one or ten frames. |
-| Share a detail | Export a full-size PNG, a GIF or a short MP4 from the selected range. |
-
-## Compile a batch
-
-<img src="docs/images/empty.webp" width="100%" alt="Queue with folder import, Fast MP4 and output controls">
-
-- **Find sequences.** Scan nested folders, browse for frames, or right-click files, folders or blank space in Explorer. Windows 11 may place the command under **Show more options**. Adjust the default five-frame folder minimum in Settings.
-- **Check the render.** Identify gaps, incomplete downloads and duplicate numbers. Check frame health, export issues and select the latest version of a shot.
-- **Organize deliveries.** Search the queue, select a range with Shift or individual shots with Ctrl, reorder, undo, pin settings, schedule jobs or create several outputs from one source. Filtering leaves enabled jobs active.
-- **Choose a format.** Fast MP4 chooses a tested H.264 hardware encoder or falls back to CPU. Save custom presets. Unsupported options appear last.
-- **Control the picture.** Set size, cadence, quality, bitrate, fades, holds, color space, transparency, opening slate, LUTs and burn-in. Inspect the FFmpeg command before encoding.
-- **Automate repeat work.** Watch a folder, configure file naming and collision rules, limit parallel encodes, verify outputs and restore a saved queue with jobs disabled.
-
-| Input and output | Options |
-| --- | --- |
-| Numbered frames | PNG, EXR, JPEG, TIFF, TGA, DPX, BMP and WebP |
-| Video | H.264, HEVC, AV1, VP9, ProRes, DNxHR, PNG in MOV and animated GIF |
-| Hardware | NVIDIA NVENC, Intel Quick Sync and AMD AMF where supported |
-
-## Learn the controls
-
-Press **F1** to search the built-in Guide. Customize shortcuts, themes, interface size, preview storage and logging under Settings. Open **Activity** with Ctrl+4 for a job log.
-
-<details><summary>See the built-in Guide</summary>
-<img src="docs/images/guide.webp" width="100%" alt="The searchable Guide inside Settings">
-</details>
-
-[Full guide and keyboard shortcuts](docs/guide.md) · [Command-line examples](docs/guide.md#command-line-headless) · [Report a bug](https://github.com/Suraj-az/Cobalt/issues/new)
-
-## Build from source
-
-On Windows x64, use Windows PowerShell with .NET Framework 4.8.
+You need 64-bit Windows with .NET Framework 4.8. The compiler comes with Windows.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\fetch-deps.ps1
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+git clone https://github.com/Suraj-az/Cobalt.git
+cd Cobalt
+powershell -ExecutionPolicy Bypass -File tools\fetch-deps.ps1
+powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-This builds `build\Cobalt.exe`, the installer. `tools\fetch-deps.ps1` downloads the pinned FFmpeg build that goes into it. Cobalt uses C# and WPF with the Windows .NET Framework compiler.
+This makes the installer, `build\Cobalt.exe`.
 
-[Contributing](CONTRIBUTING.md) · [Architecture](docs/architecture.md) · [Testing](docs/testing.md) · [Release process](docs/releases.md)
+<details>
+<summary>How it’s built</summary>
+<br>
 
-## License
+Cobalt is written in C# with WPF. [FFmpeg](https://ffmpeg.org) reads the frames and makes the videos. Each release also has the source of the FFmpeg build inside Setup.
 
-Cobalt is free software under the [GNU General Public License version 3](LICENSE) or any later version. See [third-party notices and sources](THIRD-PARTY.md) for the media tools and support artwork.
+Cobalt goes online for one thing: once a day it asks GitHub for the latest version. You can switch that off in Settings → About.
+</details>
+
+[Contributing](CONTRIBUTING.md) · [Architecture](docs/architecture.md) · [Testing](docs/testing.md) · [Report a bug](https://github.com/Suraj-az/Cobalt/issues/new) · [Report a security problem](SECURITY.md)
 
 ## Support Cobalt
 
-If Cobalt saves you time reviewing renders, [buy me a coffee](https://buymeacoffee.com/suraj.az) or share a workflow that would make the next release more useful.
+Cobalt is free and open source. If it saves you time on your renders, you can buy me a coffee. Thank you!
 
-<a href="https://buymeacoffee.com/suraj.az"><img src="src/coffee.png" height="44" alt="Buy Me a Coffee"></a>
+<a href="https://buymeacoffee.com/suraj.az"><img src="src/coffee.png" height="48" alt="Buy me a coffee"></a>
+
+<br>
+
+<p align="center"><img src="docs/images/cobalt.svg" width="28" alt=""><br><br><sub><a href="LICENSE">GPL-3.0 or later</a> · <a href="THIRD-PARTY.md">Parts it’s built on</a></sub></p>
